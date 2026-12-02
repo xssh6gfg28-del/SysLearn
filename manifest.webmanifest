@@ -1,7 +1,7 @@
 {
   "name": "SysLearn",
   "short_name": "SysLearn",
-  "description": "Lernplattform für Systemadministratoren: Netzwerke, Hardware, Service, Wirtschaft und mehr",
+  "description": "Lernplattform für Systemadministratoren: Netzwerke, Hardware, Service, Programmierung, Wirtschaft und mehr",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

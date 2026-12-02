@@ -86,6 +86,9 @@ textarea{min-height:64px;resize:vertical}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
 .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
 .q{font-size:1.08rem;font-weight:600;margin:0 0 14px}
+pre.cb{display:block;margin:8px 0;padding:10px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;font:500 .86rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;text-align:left;color:var(--text);font-weight:500}
+code{font:600 .9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent-weak);padding:1px 6px;border-radius:6px}
+pre.cb code{background:none;padding:0}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;font:inherit;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
 .opt:hover:not(:disabled){border-color:var(--accent)}
@@ -274,6 +277,7 @@ html[data-theme=dark] .tile .ti{filter:none}
 .srow .mascot{margin-top:2px}
 .bubble.long{align-items:flex-start;font-weight:500;line-height:1.5;padding:12px 14px;flex:1}
 .bubble.long:before{top:26px;margin-top:0}
+.bubble.long{min-width:0}.bubble.long>div{min-width:0;max-width:100%}.bubble pre.cb,.card pre.cb{max-width:100%;overflow-x:auto;box-sizing:border-box;font-size:.8rem}
 .srow .bubble{min-height:0}
 .szfb .bubble.long{background:var(--t3);border-color:var(--t3)}
 .szfb .bubble.long:before{border-right-color:var(--t3)}
@@ -453,7 +457,12 @@ const allQ = () => BUILTIN;
 
 /* ---------- Helfer ---------- */
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc0 = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Code-Darstellung: ```Block``` -> <pre>, `inline` -> <code>; der Rest wird nur maskiert */
+const esc = s => String(s).split(/(```[\s\S]*?```)/).map(seg=>{
+  if(seg.startsWith("```") && seg.endsWith("```") && seg.length>=6){ return '<pre class="cb">'+esc0(seg.slice(3,-3).replace(/^[a-z]*\n/,"").replace(/\n$/,""))+'</pre>'; }
+  return esc0(seg).replace(/`([^`\n]+)`/g,'<code>$1</code>');
+}).join("");
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function arm(btn, label, fn){ // Zwei-Schritt-Bestätigung (ohne confirm())
   let armed=false, t, orig=btn.textContent;
@@ -493,7 +502,7 @@ const TAG_ICON = {K1:"🛒",K2:"🌍",K3:"📝",K4:"⏰",K5:"🧮",K6:"🏷️",
   N1:"📖",N2:"🧱",N3:"🔌",N4:"📶",N5:"🔢",N6:"📡",N7:"🌐",N8:"💬",N9:"🧭",N10:"🏷️",N11:"🔐",N12:"☎️",
   H1:"🖥️",H2:"🪑",H3:"🔟",H4:"📥",H5:"⚡",H6:"🔋",H7:"🌱",H8:"♻️",H9:"💾",H10:"🗄️",
   S1:"✅",S2:"🔄",S3:"🗺️",S4:"🔎",S5:"🗣️",S6:"🎧",S7:"🎫",S8:"🛠️",
-  C1:"🤖",C2:"📡",C3:"🔧",C4:"🔌",C5:"🎚️",C6:"⚙️",C7:"🎛️",C8:"⏱️",C9:"☁️",C10:"📊",C11:"🛡️",C12:"📜",P1:"🎓",P2:"🤝",P3:"🧒",P4:"📜",P5:"✉️",P6:"🏥",P7:"🦺",P8:"🏢",P9:"📈",P10:"🗂️",
+  C1:"🤖",C2:"📡",C3:"🔧",C4:"🔌",C5:"🎚️",C6:"⚙️",C7:"🎛️",C8:"⏱️",C9:"☁️",C10:"📊",C11:"🛡️",C12:"📜",PG1:"🏗️",PG2:"🧩",PG3:"📝",PG4:"📐",PG5:"🔀",PG6:"🔁",PG7:"🏃",J0:"🌱",J1:"☕",J2:"📦",J3:"➕",J4:"🔀",J5:"🔁",J6:"🧮",J7:"🧱",JS0:"🌱",JS1:"🌐",JS2:"📦",JS3:"⚙️",JS4:"🔁",JS5:"🗂️",JS6:"🖱️",P1:"🎓",P2:"🤝",P3:"🧒",P4:"📜",P5:"✉️",P6:"🏥",P7:"🦺",P8:"🏢",P9:"📈",P10:"🗂️",
   W1:"🏪",W2:"✍️",W3:"🤝",W4:"🏢",W5:"🔗",W6:"🎓",W7:"💶",W8:"📄",W9:"🛡️",W10:"👥",W11:"⚖️",W12:"🧾",W13:"🗂️",W14:"🧯",TX:"⭐"};
 const MASCOT_SVG = `<img class="mi mi-h" src="sq-happy.webp" alt="" draggable="false"><img class="mi mi-s" src="sq-sad.webp" alt="" draggable="false"><img class="mi mi-c" src="sq-cheer.webp" alt="" draggable="false"><img class="mi mi-t" src="sq-think.webp" alt="" draggable="false"><img class="mi mi-w" src="sq-wow.webp" alt="" draggable="false"><i class="acc"></i>`;
 const SAY = {
@@ -702,12 +711,12 @@ function renderQ(){
   $("qCount").textContent="Frage "+(test.idx+1)+" / "+n;
   $("qTag").textContent=TAGS[it.p.tag];
   $("bar").style.width=(test.items.filter(x=>x.answer!==null).length/n*100)+"%";
-  $("qText").textContent=it.p.q;
+  $("qText").innerHTML=esc(it.p.q);
   const locked = !exam && it.answer!==null;
   const box=$("opts"); box.innerHTML="";
   it.opts.forEach((o,i)=>{
     const b=document.createElement("button"); b.type="button"; b.className="opt"; b.disabled=locked;
-    b.innerHTML='<span class="k">'+LET[i]+'</span><span></span>'; b.lastChild.textContent=o;
+    b.innerHTML='<span class="k">'+LET[i]+'</span><span></span>'; b.lastChild.innerHTML=esc(o);
     if(locked){ if(o===it.p.correct) b.classList.add("ok"); else if(i===it.answer) b.classList.add("bad"); }
     else if(it.answer===i) b.classList.add("sel");
     b.onclick=()=>choose(i); box.appendChild(b);

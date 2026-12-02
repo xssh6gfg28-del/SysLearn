@@ -14,6 +14,9 @@ Live: https://xssh6gfg28-del.github.io/wg1-quiz/
 | Hardware | Architektur, PC-Arbeitsplatz, Zahlensysteme, Strom, USV, Green IT, Backup, RAID |
 | Service & QM | Qualitätsmanagement, ISO-Normen, Prozesse, ITSM, Tickets und SLA |
 | Cyberphysische Systeme | Sensoren und Aktoren, Embedded, Protokolle, Regelung, Echtzeit, Cloud/Edge/Fog, Big Data und ETL, Sicherheit (STRIDE, Normen, Risiko) |
+| Programmierung | Strukturierte Softwareentwicklung: Planung und Qualität, Algorithmen, Pseudocode, UML, Aktivitätsdiagramm, Software-Lebenszyklus, Vorgehensmodelle |
+| Java | Grundlagen, Datentypen, Operatoren, Verzweigungen, Schleifen, Arrays, Methoden, Klassen und Objekte, Multiple Choice prüft das Verständnis, Code wird im Szenario-Modus gelesen und geschrieben |
+| JavaScript | Basics zum Einstieg, Abgrenzung zu Java, Variablen und Typen, Funktionen, Kontrollfluss, Arrays und Objekte, DOM und Events |
 | Wirtschaft | WG1 und WG2 plus IHK-Prüfungsthemen (WiSo) in einem Fach, die Vertiefungsthemen (Kostenrechnung, Kalkulation, Deckungsbeitrag, Marketing, Daten) nur zum gezielten Üben |
 
 **Lernen**
@@ -66,6 +69,8 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt auf der App-Seite.
 
 **Szenarien:** `SZEN_DATA.<id> = [{t, h, f, a, m, p: [[Punkt, [Stichwörter]]]}]` mit Thema, Überschrift, Fall, Aufgabe, Musterantwort und Prüfpunkten. Die Stichwörter werden ohne Groß- und Kleinschreibung, Umlaute und Bindestriche verglichen. Für Wirtschaft ist die id `wirtschaft`.
 
-**Neues Fach:** `data-<id>.js` anlegen, in `faecher.js` bei `FACH_FILES` eintragen, optional Szenarien in `data-szen-<id>.js` und Symbole für die Themen in `TAG_ICON` (index.html) ergänzen.
+**Neues Fach:** `data-<id>.js` anlegen, in `faecher.js` bei `FACH_FILES` eintragen, optional Szenarien in `data-szen-<id>.js` (Code in Fragen und Fällen: ```` ``` ```` für Blöcke, Backticks für Inline-Code) und Symbole für die Themen in `TAG_ICON` (index.html) ergänzen.
 
 **Bei jeder Änderung `APP_VERSION` in `faecher.js` erhöhen.** Sonst bleibt die alte Version im Cache des Service Workers.
+
+**Antwortlängen:** Die richtige Antwort soll nicht schon an der Länge erkennbar sein. Falsche Optionen sind deshalb ähnlich lang und plausibel formuliert (Richtwert: richtige Antwort höchstens ca. 1,3-mal so lang wie die längste falsche). Frage-IDs hängen nur am Fragetext, Änderungen an den Optionen behalten den Lernfortschritt.
