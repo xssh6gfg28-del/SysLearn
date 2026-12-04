@@ -26,6 +26,9 @@ html body .hero .modi button[aria-pressed="true"]{background:var(--card);color:v
 #szen .szrate button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-weak)}
 #szen .szmine{background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:10px;white-space:pre-wrap;line-height:1.5}
 #szen .szlist{margin:6px 0 0;padding-left:18px}
+#szen details.szcase{background:var(--accent-weak);border-radius:12px;padding:8px 12px;margin:0 0 12px}
+#szen details.szcase summary{cursor:pointer;font-weight:700;color:var(--accent)}
+#szen details.szcase p{margin:8px 0 0;line-height:1.55;white-space:pre-line}
 `;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -38,6 +41,8 @@ const fids = () => zufall ? FACH_IDS.filter(f => mixSel.has(f)) : [fach];
 const data = () => { const out = []; fids().forEach(f => ((window.SZEN_DATA || {})[f] || []).forEach(d => { if(zufall && f === "wirtschaft" && (d.t === "Kalkulation" || d.t === "Marketing")) return; out.push(Object.assign({id: hid(d.h), fid: f}, d)); })); return out; };
 const KEY = f => (f || fach) + "_szen_v1";
 const loadProg = () => { prog = {ok:{}, tries:{}}; fids().forEach(f => { const p = load(KEY(f), {ok:{}, tries:{}}); Object.assign(prog.ok, p.ok || {}); Object.assign(prog.tries, p.tries || {}); }); };
+const CASE = f => (window.SZEN_CASE || {})[f];
+const isCase = d => { const c = CASE(d.fid); return !!c && d.t === c.title; };
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[-_]/g, "");
 
 /* ---------- Modus-Leiste unter dem Namen: MC | Szenario, dazu Zufall ---------- */
@@ -93,13 +98,13 @@ function renderHome(){
   if(!selTopics.size) topics.forEach(t => selTopics.add(t));
   const done = all.filter(d => prog.ok[d.id]).length;
   sec.innerHTML = `<div class="card"><div class="mrow"></div>
-    <h2>${zufall ? "Szenario-Mix" : "Szenario-Kartei"}</h2>
-    <p class="sub">Lies den Fall, schreib deine Antwort in eigenen Worten und vergleiche sie mit der Musterantwort.</p>
+    <h2>${zufall ? "Szenario-Mix" : (!zufall && CASE(fach) ? CASE(fach).title : "Szenario-Kartei")}</h2>
+    <p class="sub">${!zufall && CASE(fach) ? esc(CASE(fach).intro || "Ein großer Fall mit mehreren Aufgaben. Bearbeite sie der Reihe nach.") : "Lies den Fall, schreib deine Antwort in eigenen Worten und vergleiche sie mit der Musterantwort."}</p>
     <div id="szGoal"></div>
     <div class="stat"><div><b>${done}</b><span>von ${all.length} Fällen sicher gewusst</span></div></div>
     ${zufall ? "<p class=\"hint\">Mix aus: " + esc(fids().map(f => FACH_DATA[f].name).join(", ")) + ". Fächer wählst du links.</p>" : "<h3>Themen</h3><div class=\"tiles\" id=\"szTiles\"></div>"}
     <div class="row" style="margin-top:14px;align-items:flex-end">
-      <label class="field"><span>Fälle pro Runde</span><select id="szSize"><option value="5">5</option><option value="10" selected>10</option><option value="999">alle</option></select></label>
+      <label class="field"><span>Fälle pro Runde</span><select id="szSize"><option value="5">5</option><option value="10"${!zufall && CASE(fach) ? "" : " selected"}>10</option><option value="999"${!zufall && CASE(fach) ? " selected" : ""}>alle</option></select></label>
       <button class="btn" id="szGo" type="button">Starten</button></div>
     <p class="msg bad hidden" id="szMsg"></p>
     <p style="margin-top:14px"><button class="link" id="szReset" type="button">Szenario-Fortschritt zurücksetzen</button></p></div>`;
@@ -117,6 +122,7 @@ function renderHome(){
     const pool = zufall ? all : all.filter(d => selTopics.has(d.t));
     if(!pool.length){ $("szMsg").textContent = "Wähl mindestens ein Thema aus."; $("szMsg").classList.remove("hidden"); return; }
     const size = +$("szSize").value;
+    if(!zufall && CASE(fach)){ sz = {items: pool.slice(0, size), idx: 0, res: []}; render(); return; }
     const fresh = shuffle(pool.filter(d => !prog.ok[d.id])), known = shuffle(pool.filter(d => prog.ok[d.id]));
     sz = {items: fresh.concat(known).slice(0, size), idx: 0, res: []};
     render();
@@ -128,9 +134,10 @@ function renderCard(){
   const d = sz.items[sz.idx], pct = Math.round(sz.idx / sz.items.length * 100);
   const msgHtml = sz.msg ? '<p class="msg ok">' + esc(sz.msg) + "</p>" : ""; sz.msg = "";
   sec.innerHTML = `<div class="card">
-    <div class="top"><span>Fall ${sz.idx + 1} / ${sz.items.length}</span><span class="badge">${zufall ? esc(FACH_DATA[d.fid].name) + " · " : ""}${esc(d.t)}</span></div>
+    <div class="top"><span>${isCase(d) ? "Aufgabe" : "Fall"} ${sz.idx + 1} / ${sz.items.length}</span><span class="badge">${zufall ? esc(FACH_DATA[d.fid].name) + " · " : ""}${esc(d.t)}</span></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     ${msgHtml}
+    ${isCase(d) ? '<details class="szcase"' + (sz.idx === 0 ? " open" : "") + '><summary>📋 ' + esc(CASE(d.fid).title) + '</summary><p>' + esc(CASE(d.fid).story) + "</p></details>" : ""}
     <div class="srow"><div class="mascot" id="szM" data-mood="think" role="img" aria-label="Eichhörnchen">${MASCOT_SVG}</div>
       <div class="bubble long"><div><b style="display:block;margin-bottom:4px">${esc(d.h)}</b><span class="szf" style="margin:0">${esc(d.f)}</span></div></div></div>
     <p class="sza"><b>Aufgabe:</b> ${esc(d.a)}</p>

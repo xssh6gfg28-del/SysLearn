@@ -349,6 +349,9 @@ html[data-theme=dark] .tile .ti{filter:none}
           <select id="size"><option>10</option><option selected>25</option><option>40</option><option>60</option><option>100</option><option>200</option></select></label>
         <label class="field" id="minWrap"><span>Zeit (Minuten)</span><input type="number" id="minutes" min="1" max="180" value="30"></label>
       </div>
+      <div class="inline" id="lvlRow"><label class="field"><span>Stufe</span>
+        <select id="lvlSel"><option value="all">Anfänger + freigeschaltetes Fortgeschritten</option><option value="A">Nur Anfänger</option><option value="F">Nur Fortgeschritten (freigeschaltet)</option></select></label></div>
+      <p class="hint" id="lvlHint" style="margin:4px 0 0">Fortgeschritten schaltest du pro Thema frei, sobald du 80 % der Anfänger-Fragen sicher richtig hast.</p>
       <h3 id="themenH" class="fold" role="button" tabindex="0">Themen</h3>
       <div id="chips"></div>
       <div class="row" id="goRow" style="margin-top:14px"><button class="btn" id="go" type="button">Test starten</button><span class="hint" id="goInfo" style="margin:0"></span></div>
@@ -445,6 +448,24 @@ const GROUPED = new Set([].concat(...FACH_GROUPS.map(g=>g.members)));
 const FACH_IDS = Object.keys(window.FACH_DATA || {}).filter(id=>!GROUPED.has(id));
 let fach = null, TAGS = {}, BUILTIN = [];
 function hid(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return "b"+(h>>>0).toString(36); }
+/* ---------- Stufen: Anfänger / Fortgeschritten (Freischaltung pro Thema bei 80 %) ---------- */
+const UNLOCK_AT = 0.8;
+let lvlSel = "all";
+let _U = {};
+const unlockKey = f => f+"_unlock_v1";
+function unlockedSet(f){ return _U[f] || (_U[f] = new Set(load(unlockKey(f), []))); }
+function hasLevels(f, tag){ return FACH_DATA[f].raw.some(r=>r[0]===tag && r[7]==="F"); }
+function basicProgress(f, tag, st){ // wie viele Anfänger-Fragen des Themas zuletzt richtig waren
+  const q = ((st || load(f+"_stats_v3", {q:{}})).q) || {}; let n=0, ok=0;
+  FACH_DATA[f].raw.forEach(r=>{ if(r[0]!==tag || r[7]==="F") return; n++; const s=q[hid(r[1])]; if(s && (s.l!==undefined ? s.l===1 : s.r>s.w)) ok++; });
+  return {n:n, ok:ok, need:Math.ceil(n*UNLOCK_AT)};
+}
+function checkUnlock(f, st){ const set=unlockedSet(f), fresh=[];
+  new Set(FACH_DATA[f].raw.filter(r=>r[7]==="F").map(r=>r[0])).forEach(t=>{ if(set.has(t)) return; const b=basicProgress(f,t,st); if(b.n && b.ok>=b.need){ set.add(t); fresh.push(t); } });
+  if(fresh.length) save(unlockKey(f), [...set]); return fresh; }
+function levelOK(f, p){ if(lvlSel==="A") return p.lvl==="A"; if(lvlSel==="F") return p.lvl==="F" && unlockedSet(f).has(p.tag); return p.lvl==="A" || unlockedSet(f).has(p.tag); }
+function lvlInfo(t){ if(!hasLevels(fach,t)) return ""; if(unlockedSet(fach).has(t)) return " · 🔓 Fortgeschritten"; const b=basicProgress(fach,t,stats); return " · 🔒 "+b.ok+"/"+b.need+" für Fortgeschritten"; }
+
 
 /* ---------- Speicher (localStorage mit Fallback) ---------- */
 let zufall = false;
@@ -452,6 +473,7 @@ const mem = {};
 function load(k,def){ try{ const v=localStorage.getItem(k); if(v!==null) return JSON.parse(v); }catch(e){} return k in mem ? mem[k] : def; }
 function save(k,v){ mem[k]=v; try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 zufall = !!load("quiz_zufall", false);
+lvlSel = ["A","F"].includes(load("ui_level","all")) ? load("ui_level","all") : "all";
 let K_SEEN, K_STATS, K_CUSTOM, custom = [], stats = {q:{}, hist:[]};
 const allQ = () => BUILTIN;
 
@@ -490,7 +512,7 @@ function setFach(id){
   fach = id; const d = FACH_DATA[id];
   save("quiz_fach", id);
   TAGS = Object.assign({}, d.tags);
-  BUILTIN = d.raw.map(r=>({id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6]}));
+  BUILTIN = d.raw.map(r=>({id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], lvl:r[7]==="F"?"F":"A"}));
   K_SEEN = id+"_seen_v3"; K_STATS = id+"_stats_v3"; K_CUSTOM = id+"_custom_v2";
   custom = []; stats = load(K_STATS, {q:{}, hist:[]});
   selTags.clear(); Object.keys(TAGS).forEach(t=>selTags.add(t));
@@ -502,7 +524,7 @@ const TAG_ICON = {K1:"🛒",K2:"🌍",K3:"📝",K4:"⏰",K5:"🧮",K6:"🏷️",
   N1:"📖",N2:"🧱",N3:"🔌",N4:"📶",N5:"🔢",N6:"📡",N7:"🌐",N8:"💬",N9:"🧭",N10:"🏷️",N11:"🔐",N12:"☎️",
   H1:"🖥️",H2:"🪑",H3:"🔟",H4:"📥",H5:"⚡",H6:"🔋",H7:"🌱",H8:"♻️",H9:"💾",H10:"🗄️",
   S1:"✅",S2:"🔄",S3:"🗺️",S4:"🔎",S5:"🗣️",S6:"🎧",S7:"🎫",S8:"🛠️",
-  C1:"🤖",C2:"📡",C3:"🔧",C4:"🔌",C5:"🎚️",C6:"⚙️",C7:"🎛️",C8:"⏱️",C9:"☁️",C10:"📊",C11:"🛡️",C12:"📜",PG1:"🏗️",PG2:"🧩",PG3:"📝",PG4:"📐",PG5:"🔀",PG6:"🔁",PG7:"🏃",J0:"🌱",J1:"☕",J2:"📦",J3:"➕",J4:"🔀",J5:"🔁",J6:"🧮",J7:"🧱",JS0:"🌱",JS1:"🌐",JS2:"📦",JS3:"⚙️",JS4:"🔁",JS5:"🗂️",JS6:"🖱️",P1:"🎓",P2:"🤝",P3:"🧒",P4:"📜",P5:"✉️",P6:"🏥",P7:"🦺",P8:"🏢",P9:"📈",P10:"🗂️",
+  C1:"🤖",C2:"📡",C3:"🔧",C4:"🔌",C5:"🎚️",C6:"⚙️",C7:"🎛️",C8:"⏱️",C9:"☁️",C10:"📊",C11:"🛡️",C12:"📜",PG1:"🏗️",PG2:"🧩",PG3:"📝",PG4:"📐",PG5:"🔀",PG6:"🔁",PG7:"🏃",PY0:"🌱",PY1:"🐍",PY2:"📦",PY3:"🔀",PY4:"🔁",PY5:"🗂️",PY6:"⚙️",PY7:"📂",PY8:"🛠️",J0:"🌱",J1:"☕",J2:"📦",J3:"➕",J4:"🔀",J5:"🔁",J6:"🧮",J7:"🧱",P1:"🎓",P2:"🤝",P3:"🧒",P4:"📜",P5:"✉️",P6:"🏥",P7:"🦺",P8:"🏢",P9:"📈",P10:"🗂️",
   W1:"🏪",W2:"✍️",W3:"🤝",W4:"🏢",W5:"🔗",W6:"🎓",W7:"💶",W8:"📄",W9:"🛡️",W10:"👥",W11:"⚖️",W12:"🧾",W13:"🗂️",W14:"🧯",TX:"⭐"};
 const MASCOT_SVG = `<img class="mi mi-h" src="sq-happy.webp" alt="" draggable="false"><img class="mi mi-s" src="sq-sad.webp" alt="" draggable="false"><img class="mi mi-c" src="sq-cheer.webp" alt="" draggable="false"><img class="mi mi-t" src="sq-think.webp" alt="" draggable="false"><img class="mi mi-w" src="sq-wow.webp" alt="" draggable="false"><i class="acc"></i>`;
 const SAY = {
@@ -549,12 +571,12 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setTab(b.data
 const selTags = new Set();
 let minutesTouched=false;
 function mode(){ return document.querySelector('input[name=mode]:checked').value; }
-function poolFor(tags){ return allQ().filter(p=>tags.has(p.tag)); }
+function poolFor(tags){ return allQ().filter(p=>tags.has(p.tag) && levelOK(fach,p)); }
 function defaultMinutes(n){ return Math.max(1, Math.round(n*1.2)); }
 function tileInfo(t,pool){
   const m=TAGS[t].match(/^(WG\d+)\s*·/), lab=m?m[1]:"";
   let r=0,w=0; pool.forEach(p=>{ if(p.tag!==t) return; const x=stats.q[p.id]; if(x){ r+=x.r; w+=x.w; } });
-  return (lab?lab+" · ":"")+((r+w)?Math.round(r/(r+w)*100)+" % richtig":"noch neu");
+  return (lab?lab+" · ":"")+((r+w)?Math.round(r/(r+w)*100)+" % richtig":"noch neu")+lvlInfo(t);
 }
 function renderPractice(){
   TAGS = Object.assign({}, FACH_DATA[fach].tags); renderMix();
@@ -599,9 +621,11 @@ function renderPractice(){
   $("go").textContent = (mode()==="exam"?"Prüfung starten":"Test starten")+" ("+size+" Fragen)";
   if(window.onPractice) onPractice();
   const fresh = p.filter(q=>!seen.has(q.id)).length;
-  $("goInfo").textContent = p.length ? "" : "Wähle mindestens ein Thema.";
+  $("lvlSel").value = lvlSel;
+  $("goInfo").textContent = p.length ? "" : (lvlSel==="F" ? "Noch kein Fortgeschritten-Thema frei: erst 80 % der Anfänger-Fragen eines Themas sicher richtig." : "Wähle mindestens ein Thema.");
 }
 $("size").onchange = ()=>{ minutesTouched=false; renderPractice(); };
+$("lvlSel").onchange = ()=>{ lvlSel=$("lvlSel").value; save("ui_level", lvlSel); renderPractice(); };
 $("minutes").oninput = ()=>{ minutesTouched=true; };
 document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=renderPractice);
 $("resetSeen").onclick = ()=>{ save(K_SEEN, []); renderPractice(); };
@@ -627,7 +651,7 @@ let mixSel = new Set((load("mix_sel", FACH_IDS)||[]).filter(f=>FACH_IDS.includes
 function statsFor(it){ if(!test.mix) return stats; const f=it.p.f; return mixStats[f]||(mixStats[f]=load(f+"_stats_v3",{q:{},hist:[]})); }
 function mixPool(){
   const out=[]; FACH_IDS.forEach(f=>{ if(!mixSel.has(f)) return; migrateGroup(f); const d=FACH_DATA[f];
-    d.raw.forEach(r=>{ if(f==="wirtschaft" && VERT.has(r[0])) return; out.push({id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], f:f}); }); });
+    d.raw.forEach(r=>{ if(f==="wirtschaft" && VERT.has(r[0])) return; const o={id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], lvl:r[7]==="F"?"F":"A", f:f}; if(levelOK(f,o)) out.push(o); }); });
   return out;
 }
 const VERT = new Set(["K5","K6","K7","K8","K9"]); /* Vertiefung (Kostenrechnung, Kalkulation, Deckungsbeitrag, Marketing, Daten): nicht in Mix und Prüfung */
@@ -639,7 +663,7 @@ function balanced(pool, n, keyFn){
 }
 function qsOf(f, tagFilter){
   migrateGroup(f);
-  return FACH_DATA[f].raw.filter(r=>!(f==="wirtschaft" && VERT.has(r[0])) && (!tagFilter||tagFilter(r[0]))).map(r=>({id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], f:f}));
+  return FACH_DATA[f].raw.filter(r=>!(f==="wirtschaft" && VERT.has(r[0])) && (!tagFilter||tagFilter(r[0]))).map(r=>({id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], lvl:r[7]==="F"?"F":"A", f:f})).filter(o=>o.lvl==="A"||unlockedSet(f).has(o.tag));
 }
 const EXAMS = [
   {id:"A", title:"FISI Teil A: Konzeption und Administration", info:"30 Fragen · 45 Minuten · Hardware, Server, Backup, Service, CPS, IT-Sicherheit",
@@ -665,7 +689,7 @@ function startExam(ex){
 function renderMix(){
   const exam = mode()==="exam";
   $("examBox").classList.toggle("hidden", !exam);
-  $("inlineRow").classList.toggle("hidden", exam);
+  $("inlineRow").classList.toggle("hidden", exam); $("lvlRow").classList.toggle("hidden", exam); $("lvlHint").classList.toggle("hidden", exam);
   const on = !exam && zufall && FACH_IDS.length>1;
   ["chips","themenH","goRow"].forEach(id=>$(id).classList.toggle("hidden", on||exam));
   $("mixRow").classList.toggle("hidden", !on); $("mixHint").classList.toggle("hidden", !on);
@@ -778,18 +802,20 @@ function finish(timeUp){
   const n=test.items.length, ok=test.items.filter(isRight).length, pct=Math.round(ok/n*100), exam=test.mode==="exam";
   // Statistik schreiben (nur beantwortete Fragen)
   const per={}; test.items.forEach(it=>{ const t=it.p.tag; per[t]=per[t]||{ok:0,n:0}; per[t].n++; if(isRight(it)) per[t].ok++;
-    if(it.answer!==null){ const st=statsFor(it), s=st.q[it.p.id]||(st.q[it.p.id]={r:0,w:0}); if(isRight(it)) s.r++; else s.w++; } });
+    if(it.answer!==null){ const st=statsFor(it), s=st.q[it.p.id]||(st.q[it.p.id]={r:0,w:0}); if(isRight(it)){ s.r++; s.l=1; } else { s.w++; s.l=0; } } });
   if(test.mix){ Object.keys(mixStats).forEach(f=>save(f+"_stats_v3", mixStats[f])); stats = load(K_STATS, {q:{}, hist:[]}); }
   else {
   updateSeen(test.items);
   stats.hist.unshift({ts:Date.now(), mode:test.mode, ok, n, pct}); stats.hist=stats.hist.slice(0,50);
   save(K_STATS, stats); }
+  const freshLv=[]; if(test.mix){ Object.keys(mixStats).forEach(f=>{ checkUnlock(f, mixStats[f]).forEach(t=>freshLv.push(FACH_DATA[f].name+" · "+FACH_DATA[f].tags[t].replace(/^(WG)?\d+\s*·\s*/,""))); }); } else { checkUnlock(fach, stats).forEach(t=>freshLv.push(FACH_DATA[fach].tags[t].replace(/^(WG)?\d+\s*·\s*/,""))); }
   $("rTitle").textContent = exam ? (timeUp?"Prüfung – Zeit abgelaufen":"Prüfung – Ergebnis") : "Ergebnis";
   $("rScore").textContent = ok+" / "+n+"  ("+pct+" %)";
   const g=$("rGrade"); g.classList.toggle("hidden", !exam);
   if(exam){ const [num,txt]=grade(pct); g.textContent="Note "+num+" – "+txt; }
   $("rMsg").textContent = exam ? "Notenschlüssel: übliche IHK-Stufen (ab 92 % = 1, 81 % = 2, 67 % = 3, 50 % = 4, 30 % = 5). Deine echte Prüfung kann abweichen."
     : (pct>=90?"Sehr stark! Das sitzt.":pct>=75?"Gut – noch ein paar Lücken schließen.":pct>=50?"Solide Basis, die falschen Fragen lohnen sich zu wiederholen.":"Schau dir die Erklärungen unten an und starte danach einen neuen Test.");
+  if(freshLv.length) $("rMsg").textContent += "  🔓 Fortgeschritten freigeschaltet: "+freshLv.join(", ")+".";
   $("rTopics").innerHTML=Object.keys(per).sort().map(t=>"<div><b>"+per[t].ok+" / "+per[t].n+"</b>"+esc(TAGS[t])+"</div>").join("");
   $("redo").disabled = ok===n; $("onlyWrong").checked=false;
   $("tabs").classList.add("hidden"); renderReview(); showSection("result");
@@ -797,6 +823,7 @@ function finish(timeUp){
   else if(pct>=90) mascot("cheer","Mega! Das war richtig stark! 🎉");
   else if(pct>=60) mascot("happy","Gut gemacht! Noch ein Durchgang?",true);
   else mascot("sad","Übung macht den Meister – schau dir die Erklärungen an.");
+  if(freshLv.length) mascot("cheer","Neu freigeschaltet: Fortgeschritten in "+freshLv[0]+(freshLv.length>1?" und mehr":"")+"! 🔓",true);
 }
 function renderReview(){
   const only=$("onlyWrong").checked;

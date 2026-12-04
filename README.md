@@ -16,12 +16,13 @@ Live: https://xssh6gfg28-del.github.io/wg1-quiz/
 | Cyberphysische Systeme | Sensoren und Aktoren, Embedded, Protokolle, Regelung, Echtzeit, Cloud/Edge/Fog, Big Data und ETL, Sicherheit (STRIDE, Normen, Risiko) |
 | Programmierung | Strukturierte Softwareentwicklung: Planung und Qualität, Algorithmen, Pseudocode, UML, Aktivitätsdiagramm, Software-Lebenszyklus, Vorgehensmodelle |
 | Java | Grundlagen, Datentypen, Operatoren, Verzweigungen, Schleifen, Arrays, Methoden, Klassen und Objekte, Multiple Choice prüft das Verständnis, Code wird im Szenario-Modus gelesen und geschrieben |
-| JavaScript | Basics zum Einstieg, Abgrenzung zu Java, Variablen und Typen, Funktionen, Kontrollfluss, Arrays und Objekte, DOM und Events |
+| Python | Basics zum Einstieg, Variablen und Typen, Kontrollfluss, Listen und Dictionaries, Funktionen, Dateien und Fehler, Module, Klassen, Python in der Administration |
 | Wirtschaft | WG1 und WG2 plus IHK-Prüfungsthemen (WiSo) in einem Fach, die Vertiefungsthemen (Kostenrechnung, Kalkulation, Deckungsbeitrag, Marketing, Daten) nur zum gezielten Üben |
 
 **Lernen**
 - **Multiple Choice** mit Sofort-Feedback und Erklärung, Themenwahl, Neu-Pool (neue und falsch beantwortete Fragen zuerst).
-- **Szenario-Kartei:** offene Fälle im Stil der IHK-Aufgaben. Du schreibst die Antwort selbst und vergleichst mit Musterantwort und Stichwort-Checkliste.
+- **Stufen:** Jedes Thema hat Anfänger- und Fortgeschrittenen-Fragen. Fortgeschritten wird pro Thema freigeschaltet, sobald mindestens 80 % der Anfänger-Fragen des Themas zuletzt richtig beantwortet wurden. Oben in der Übung wählst du Alle, Anfänger oder Fortgeschritten. Prüfungen und Zufalls-Mix nutzen Anfänger plus freigeschaltete Fragen.
+- **Szenario-Kartei:** offene Fälle im Stil der IHK-Aufgaben. Du schreibst die Antwort selbst und vergleichst mit Musterantwort und Stichwort-Checkliste. Die IT-Fächer (Hardware, Netzwerke, Service & QM, CPS, Programmierung, Python, Java) haben je einen **Großfall** mit ca. 20 aufeinander aufbauenden Aufgaben (zum Beispiel PC-Komplettaufbau, Heimnetz verkabeln), Wirtschaft behält Einzelfälle.
 - **Zufall:** Fächer mischen, für Multiple Choice und Szenario.
 - **Prüfungsmodus** wie die echte IHK-Abschlussprüfung, mit Timer, Note und Auswertung:
   - AP Teil 1 (Einrichten eines IT-gestützten Arbeitsplatzes)
@@ -67,7 +68,11 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt auf der App-Seite.
 
 **Fragen:** `FACH_DATA.<id> = {name, title, sub, tags, raw: [[Tag, Frage, RICHTIG, falsch1, falsch2, falsch3, Erklärung], ...]}`. Die Antworten werden zur Laufzeit gemischt. Die Frage-ID wird aus dem Fragetext berechnet, wer den Text ändert, setzt den Fortschritt dieser Frage zurück.
 
-**Szenarien:** `SZEN_DATA.<id> = [{t, h, f, a, m, p: [[Punkt, [Stichwörter]]]}]` mit Thema, Überschrift, Fall, Aufgabe, Musterantwort und Prüfpunkten. Die Stichwörter werden ohne Groß- und Kleinschreibung, Umlaute und Bindestriche verglichen. Für Wirtschaft ist die id `wirtschaft`.
+**Stufen:** Ein achtes Element `"F"` in einer Frage markiert sie als Fortgeschritten, ohne Eintrag gilt Anfänger. Freischaltung je Thema, gespeichert in `<fach>_unlock_v1`. Die Aufteilung wurde automatisch vorgenommen und lässt sich in den `data-*.js` per `"F"` anpassen.
+
+**Großfall:** `SZEN_CASE.<id> = {title, intro, story}` in `data-szen-<id>.js`; die Einträge von `SZEN_DATA.<id>` mit `t` gleich dem Titel bilden die Aufgaben in fester Reihenfolge.
+
+**Szenarien:** `SZEN_DATA.<id>.<id> = [{t, h, f, a, m, p: [[Punkt, [Stichwörter]]]}]` mit Thema, Überschrift, Fall, Aufgabe, Musterantwort und Prüfpunkten. Die Stichwörter werden ohne Groß- und Kleinschreibung, Umlaute und Bindestriche verglichen. Für Wirtschaft ist die id `wirtschaft`.
 
 **Neues Fach:** `data-<id>.js` anlegen, in `faecher.js` bei `FACH_FILES` eintragen, optional Szenarien in `data-szen-<id>.js` (Code in Fragen und Fällen: ```` ``` ```` für Blöcke, Backticks für Inline-Code) und Symbole für die Themen in `TAG_ICON` (index.html) ergänzen.
 
