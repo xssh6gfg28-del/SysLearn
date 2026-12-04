@@ -86,6 +86,7 @@ textarea{min-height:64px;resize:vertical}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
 .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
 .q{font-size:1.08rem;font-weight:600;margin:0 0 14px}
+.bild{display:block;margin:10px auto;text-align:center}.bild svg{max-width:100%;height:auto;color:var(--text)}.bild .s{fill:var(--card);stroke:currentColor;stroke-width:1.5}.bild .l{fill:none;stroke:currentColor;stroke-width:1.5}.bild text{fill:currentColor;stroke:none;font:500 13px system-ui,-apple-system,Segoe UI,sans-serif}
 pre.cb{display:block;margin:8px 0;padding:10px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;font:500 .86rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;text-align:left;color:var(--text);font-weight:500}
 code{font:600 .9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--accent-weak);padding:1px 6px;border-radius:6px}
 pre.cb code{background:none;padding:0}
@@ -481,7 +482,8 @@ const allQ = () => BUILTIN;
 const $ = id => document.getElementById(id);
 const esc0 = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* Code-Darstellung: ```Block``` -> <pre>, `inline` -> <code>; der Rest wird nur maskiert */
-const esc = s => String(s).split(/(```[\s\S]*?```)/).map(seg=>{
+const esc = s => String(s).split(/(```[\s\S]*?```|\[\[bild:[a-z0-9-]+\]\])/).map(seg=>{
+  if(seg.startsWith("[[bild:") && seg.endsWith("]]")){ const b=(window.BILD||{})[seg.slice(7,-2)]; return b?'<span class="bild">'+b+'</span>':""; }
   if(seg.startsWith("```") && seg.endsWith("```") && seg.length>=6){ return '<pre class="cb">'+esc0(seg.slice(3,-3).replace(/^[a-z]*\n/,"").replace(/\n$/,""))+'</pre>'; }
   return esc0(seg).replace(/`([^`\n]+)`/g,'<code>$1</code>');
 }).join("");
@@ -524,7 +526,7 @@ const TAG_ICON = {K1:"🛒",K2:"🌍",K3:"📝",K4:"⏰",K5:"🧮",K6:"🏷️",
   N1:"📖",N2:"🧱",N3:"🔌",N4:"📶",N5:"🔢",N6:"📡",N7:"🌐",N8:"💬",N9:"🧭",N10:"🏷️",N11:"🔐",N12:"☎️",
   H1:"🖥️",H2:"🪑",H3:"🔟",H4:"📥",H5:"⚡",H6:"🔋",H7:"🌱",H8:"♻️",H9:"💾",H10:"🗄️",
   S1:"✅",S2:"🔄",S3:"🗺️",S4:"🔎",S5:"🗣️",S6:"🎧",S7:"🎫",S8:"🛠️",
-  C1:"🤖",C2:"📡",C3:"🔧",C4:"🔌",C5:"🎚️",C6:"⚙️",C7:"🎛️",C8:"⏱️",C9:"☁️",C10:"📊",C11:"🛡️",C12:"📜",PG1:"🏗️",PG2:"🧩",PG3:"📝",PG4:"📐",PG5:"🔀",PG6:"🔁",PG7:"🏃",PY0:"🌱",PY1:"🐍",PY2:"📦",PY3:"🔀",PY4:"🔁",PY5:"🗂️",PY6:"⚙️",PY7:"📂",PY8:"🛠️",J0:"🌱",J1:"☕",J2:"📦",J3:"➕",J4:"🔀",J5:"🔁",J6:"🧮",J7:"🧱",P1:"🎓",P2:"🤝",P3:"🧒",P4:"📜",P5:"✉️",P6:"🏥",P7:"🦺",P8:"🏢",P9:"📈",P10:"🗂️",
+  C1:"🤖",C2:"📡",C3:"🔧",C4:"🔌",C5:"🎚️",C6:"⚙️",C7:"🎛️",C8:"⏱️",C9:"☁️",C10:"📊",C11:"🛡️",C12:"📜",PG1:"🏗️",PG2:"🧩",PG3:"📝",PG4:"📐",PG5:"🔀",PG6:"🔁",PG7:"🏃",PG8:"🧭",PY0:"🌱",PY1:"🐍",PY2:"📦",PY3:"🔀",PY4:"🔁",PY5:"🗂️",PY6:"⚙️",PY7:"📂",PY8:"🛠️",J0:"🌱",J1:"☕",J2:"📦",J3:"➕",J4:"🔀",J5:"🔁",J6:"🧮",J7:"🧱",P1:"🎓",P2:"🤝",P3:"🧒",P4:"📜",P5:"✉️",P6:"🏥",P7:"🦺",P8:"🏢",P9:"📈",P10:"🗂️",
   W1:"🏪",W2:"✍️",W3:"🤝",W4:"🏢",W5:"🔗",W6:"🎓",W7:"💶",W8:"📄",W9:"🛡️",W10:"👥",W11:"⚖️",W12:"🧾",W13:"🗂️",W14:"🧯",TX:"⭐"};
 const MASCOT_SVG = `<img class="mi mi-h" src="sq-happy.webp" alt="" draggable="false"><img class="mi mi-s" src="sq-sad.webp" alt="" draggable="false"><img class="mi mi-c" src="sq-cheer.webp" alt="" draggable="false"><img class="mi mi-t" src="sq-think.webp" alt="" draggable="false"><img class="mi mi-w" src="sq-wow.webp" alt="" draggable="false"><i class="acc"></i>`;
 const SAY = {
