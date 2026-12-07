@@ -31,6 +31,8 @@ Live: https://xssh6gfg28-del.github.io/wg1-quiz/
   - WiSo
   - FISI Teil 2 als offene Szenario-Prüfung (4 Aufgaben, 90 Minuten, Selbstbewertung)
 - **Rechentrainer:** Subnetting, Umrechnen (Binär, Dezimal, Hex), RAID, Übertragungszeit, Strom und Energie, mit Rechenweg.
+- **Vokabeln:** Karteikarten zu Programmierbegriffen (Allgemein, Python, Java, Python gegen Java), ohne Noten. Karten, die du nicht kannst, kommen öfter dran.
+- **Modellieren:** Du bekommst einen Text und Bausteine, ordnest Attribute und Methoden den Klassen zu, legst die Beziehungen fest und siehst danach die Musterlösung als Klassendiagramm. Sechs Aufgaben (`lab.js`).
 
 **Dranbleiben**
 - **Lernplan:** Prüfungsdatum eintragen, die App zeigt Countdown, Tagespensum und das schwächste Fach.
