@@ -1,7 +1,11 @@
 /* Lab: Reiter "Vokabeln" (Karteikarten) und "Modellieren" (Bausteine anordnen) */
 (function(){
 const css = `
-.tabs{position:relative;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs{position:relative;overflow-x:auto;scrollbar-width:none}
+.tabs button[data-tab="calc"],.tabs button[data-tab="vok"],.tabs button[data-tab="mod"]{display:none}
+.subnav{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}
+.subnav.hidden,#tabs.hidden+.subnav{display:none}
+.subnav button{flex:0 0 auto}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1 0 auto;padding-left:12px;padding-right:12px;white-space:nowrap}
 #vok .card,#mod .card{margin-bottom:14px}
 .lrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
@@ -268,6 +272,22 @@ function renderMod(){
   modS.querySelectorAll(".mrel select").forEach(s => s.onchange = () => { M.rels[+s.closest(".mrel").dataset.r][s.dataset.f] = s.value; renderMod(); });
 }
 
+
+/* Üben fasst Fragen, Rechnen, Vokabeln und Modellieren zusammen */
+const SUB = [["practice", "Fragen"], ["calc", "Rechnen"], ["vok", "Vokabeln"], ["mod", "Modellieren"]];
+const subnav = document.createElement("div"); subnav.className = "subnav hidden"; subnav.id = "subnav";
+subnav.innerHTML = SUB.map(([k, n]) => `<button type="button" class="lchip" data-s="${k}" aria-pressed="false">${n}</button>`).join("");
+nav.after(subnav);
+subnav.querySelectorAll("[data-s]").forEach(b => b.onclick = () => setTab(b.dataset.s));
+subnav.classList.remove("hidden"); subnav.querySelector('[data-s="practice"]').setAttribute("aria-pressed", "true");
+const _setTab = window.setTab;
+window.setTab = function(t){
+  _setTab(t);
+  const sub = SUB.some(x => x[0] === t);
+  subnav.classList.toggle("hidden", !sub);
+  subnav.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === t));
+  if(sub) nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === "practice"));
+};
 window.__lab = {TASKS, M: () => M};
 window.TabHooks = Object.assign(window.TabHooks || {}, {vok: renderVok, mod: renderMod});
 })();

@@ -31,6 +31,7 @@ Live: https://xssh6gfg28-del.github.io/wg1-quiz/
   - WiSo
   - FISI Teil 2 als offene Szenario-Prüfung (4 Aufgaben, 90 Minuten, Selbstbewertung)
 - **Rechentrainer:** Subnetting, Umrechnen (Binär, Dezimal, Hex), RAID, Übertragungszeit, Strom und Energie, mit Rechenweg.
+- **Üben-Reiter:** Unter „Üben“ liegen vier Bereiche zum Umschalten: Fragen, Rechnen, Vokabeln und Modellieren. Darüber stehen nur noch Üben, Statistik, Shop und Mehr.
 - **Vokabeln:** Karteikarten zu Programmierbegriffen (Allgemein, Python, Java, Python gegen Java), ohne Noten. Karten, die du nicht kannst, kommen öfter dran.
 - **Modellieren:** Du bekommst einen Text und Bausteine, ordnest Attribute und Methoden den Klassen zu, legst die Beziehungen fest und siehst danach die Musterlösung als Klassendiagramm. Sechs Aufgaben (`lab.js`).
 
@@ -82,3 +83,8 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt auf der App-Seite.
 **Bei jeder Änderung `APP_VERSION` in `faecher.js` erhöhen.** Sonst bleibt die alte Version im Cache des Service Workers.
 
 **Antwortlängen:** Die richtige Antwort soll nicht schon an der Länge erkennbar sein. Falsche Optionen sind deshalb ähnlich lang und plausibel formuliert (Richtwert: richtige Antwort höchstens ca. 1,3-mal so lang wie die längste falsche). Frage-IDs hängen nur am Fragetext, Änderungen an den Optionen behalten den Lernfortschritt.
+
+
+## v41
+- Fächer-Menü: Gruppen zum Auf-/Zuklappen (IT-Systeme, Programmieren, Wirtschaft); die Gruppe des aktuellen Fachs ist offen.
+- Üben-Seite ruhiger: nur „Heute dran“ im Kasten, Themen als einheitliche Liste, Test-Einstellungen einklappbar (`look.js`).

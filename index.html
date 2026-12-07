@@ -340,7 +340,7 @@ html[data-theme=dark] .tile .ti{filter:none}
     </div>
 
     <div class="card">
-      <h2>Neuer Test</h2>
+      <h2 id="newTestH">Neuer Test</h2>
       <div class="seg" id="modeSeg">
         <label><input type="radio" name="mode" value="learn" checked><b>Lernen</b><small>Sofort-Feedback + Erklärung</small></label>
         <label><input type="radio" name="mode" value="exam"><b>Prüfung</b><small>Timer, Note, Auswertung am Ende</small></label>
@@ -549,14 +549,29 @@ function initMascot(){
     r.firstChild.onclick=()=>mascot("happy",pickSay(["Hihi! 🐿️","Hast du eine Nuss für mich?","Weiter lernen, ich feuer dich an!","Kitzelt!"]),true);
   });
 }
+const FACH_GRP = {nw:"IT-Systeme",hw:"IT-Systeme",ssq:"IT-Systeme",cps:"IT-Systeme",prog:"Programmieren",java:"Programmieren",python:"Programmieren"};
+const grpOf = id => FACH_GRP[id] || (FACH_DATA[id] && FACH_DATA[id].name) || id;
 function renderFachBar(){
   const bar=$("fachBar"); bar.innerHTML=""; bar.classList.toggle("hidden", FACH_IDS.length<2);
   const multi = zufall && FACH_IDS.length>1;
-  FACH_IDS.forEach(id=>{ const b=document.createElement("button"); b.type="button"; b.textContent=FACH_DATA[id].name; b.setAttribute("aria-pressed", multi ? mixSel.has(id) : id===fach);
+  let open = load("fach_open", null); open = new Set(Array.isArray(open) ? open : [grpOf(fach)]);
+  const groups=[], idx={};
+  FACH_IDS.forEach(id=>{ const g=grpOf(id); if(!(g in idx)){ idx[g]=groups.length; groups.push({g:g,ids:[]}); } groups[idx[g]].ids.push(id); });
+  const mk=id=>{ const b=document.createElement("button"); b.type="button"; b.textContent=FACH_DATA[id].name; b.setAttribute("aria-pressed", multi ? mixSel.has(id) : id===fach);
     b.onclick=()=>{
       if(multi){ if(mixSel.has(id)){ if(mixSel.size<2) return; mixSel.delete(id); } else mixSel.add(id); save("mix_sel",[...mixSel]); test=null; clearInterval(tick); document.dispatchEvent(new Event("mixchange")); renderFachBar(); setTab("practice"); return; }
-      if(id===fach) return; test=null; clearInterval(tick); minutesTouched=false; setFach(id); setTab("practice"); };
-    bar.appendChild(b); });
+      if(id===fach) return; test=null; clearInterval(tick); minutesTouched=false; save("fach_open",[grpOf(id)]); setFach(id); setTab("practice"); };
+    return b; };
+  groups.forEach(G=>{
+    if(G.ids.length<2){ bar.appendChild(mk(G.ids[0])); return; }
+    const isOpen = multi || open.has(G.g), act = G.ids.includes(fach);
+    const wrap=document.createElement("div"); wrap.className="fgrp"+(isOpen?" open":"");
+    const h=document.createElement("button"); h.type="button"; h.className="fgh"; h.setAttribute("aria-expanded", isOpen);
+    h.innerHTML='<span class="car">▾</span><span class="gn">'+esc(G.g)+'</span><small>'+(!isOpen&&act&&!multi?esc(FACH_DATA[fach].name):G.ids.length)+'</small>';
+    h.onclick=()=>{ if(multi) return; open.has(G.g)?open.delete(G.g):open.add(G.g); save("fach_open",[...open]); renderFachBar(); };
+    wrap.appendChild(h);
+    if(isOpen){ const list=document.createElement("div"); list.className="fitems"; G.ids.forEach(id=>list.appendChild(mk(id))); wrap.appendChild(list); }
+    bar.appendChild(wrap); });
 }
 
 /* ---------- Navigation ---------- */
@@ -889,5 +904,6 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
 <script src="extras.js"></script>
 <script src="lab.js"></script>
 <script src="shop.js"></script>
+<script src="look.js"></script>
 </body>
 </html>
