@@ -14,9 +14,9 @@ Live: https://xssh6gfg28-del.github.io/wg1-quiz/
 | Hardware | Architektur, PC-Arbeitsplatz, Zahlensysteme, Strom, USV, Green IT, Backup, RAID |
 | Service & QM | Qualitätsmanagement, ISO-Normen, Prozesse, ITSM, Tickets und SLA |
 | Cyberphysische Systeme | Sensoren und Aktoren, Embedded, Protokolle, Regelung, Echtzeit, Cloud/Edge/Fog, Big Data und ETL, Sicherheit (STRIDE, Normen, Risiko) |
-| Programmierung | Strukturierte Softwareentwicklung: Planung und Qualität, Algorithmen, Pseudocode, UML, Aktivitätsdiagramm, Software-Lebenszyklus, Vorgehensmodelle, UML: Diagramm ↔ Code (mit gezeichneten Diagrammen) |
+| Programmierung | Strukturierte Softwareentwicklung: Planung und Qualität, Algorithmen, Pseudocode, UML, Aktivitätsdiagramm, Software-Lebenszyklus, Vorgehensmodelle, UML: Diagramm ↔ Code, Vokabeln (Grundbegriffe, OOP, Python gegen Java) |
 | Java | Grundlagen, Datentypen, Operatoren, Verzweigungen, Schleifen, Arrays, Methoden, Klassen und Objekte, Multiple Choice prüft das Verständnis, Code wird im Szenario-Modus gelesen und geschrieben |
-| Python | Basics zum Einstieg, Variablen und Typen, Kontrollfluss, Listen und Dictionaries, Funktionen, Dateien und Fehler, Module, Klassen, Python in der Administration |
+| Python | Basics zum Einstieg, Variablen und Typen, Kontrollfluss, Listen und Dictionaries, Funktionen, Dateien und Fehler, Module, Klassen, Python in der Administration, Vokabeln & Schlüsselwörter |
 | Wirtschaft | WG1 und WG2 plus IHK-Prüfungsthemen (WiSo) in einem Fach, die Vertiefungsthemen (Kostenrechnung, Kalkulation, Deckungsbeitrag, Marketing, Daten) nur zum gezielten Üben |
 
 **Lernen**
