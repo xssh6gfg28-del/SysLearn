@@ -91,3 +91,13 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt auf der App-Seite.
 - Startseite (Tab „Start“): Tagesziel, Empfehlung, letzte 7 Tage, offene Fächer und Schwächen.
 - Profile (links unten im Menü): jedes Profil hat eigenen Fortschritt auf diesem Gerät. Standard-Profil = bisherige Daten.
 - Maskottchen wieder da (Start und Üben).
+- v43: Vokabel-Fragen „Was bedeutet …?“ in Programmierung, Python und Java zu „Welche Aussage über … ist richtig?“ umformuliert (56 Fragen).
+- v44: Kursablaufplan (`kursplan.js`): Startseite zeigt „Im Unterricht“ (aktuelles Modul, Modulprüfung, nächste Module); Empfehlung passt zum aktuellen Fach, aktuelles Fach im Menü mit ●.
+
+## v45 – IHK-Prüfungsfragen
+- Neues Fach „AP-Aufgaben“ (data-ihk.js): 132 Fragen im Prüfungsstil, in eigenen Worten, jeweils mit Prüfungs-Abzeichen.
+- 48 bestehende Fragen tragen jetzt ebenfalls ein Abzeichen (ihk-marks.js).
+- Einstellung „Nur Fragen aus IHK-Prüfungen“ und Probeprüfung „IHK-Prüfungsfragen (Mix)“.
+
+## v46 – mehr IHK-Fragen
+- 63 weitere Fragen aus AP2 FISI Sommer 2025 und Winter 2025/26 im Fach „AP-Aufgaben“ (jetzt 196).

@@ -53,13 +53,17 @@ function build(){
   det.innerHTML='<summary>Test-Einstellungen <small id="setSum"></small></summary><div class="setin"></div>';
   const box=det.querySelector(".setin");
   ["modeSeg","inlineRow","lvlRow","lvlHint"].forEach(id=>{ const e=$(id); if(e) box.appendChild(e); });
+  const ik=document.createElement("label"); ik.className="hint"; ik.style.cssText="display:flex;gap:8px;align-items:center;margin:8px 0";
+  ik.innerHTML='<input type="checkbox" id="ihkOnly"> Nur Fragen aus IHK-Prüfungen';
+  box.appendChild(ik); const cb=ik.querySelector("input"); cb.checked=!!load("ihk_only",false);
+  cb.onchange=()=>{ save("ihk_only",cb.checked); sum(); if(window.updateInfo) try{updateInfo()}catch(e){} };
   const rs=$("resetSeen"); if(rs){ const p=document.createElement("p"); p.className="hint"; p.appendChild(rs); box.appendChild(p); }
   card2.insertBefore(det,$("goRow"));
 }
 function sum(){
   const s=$("setSum"); if(!s) return;
   const m=document.querySelector('input[name=mode]:checked'), sz=$("size");
-  s.textContent="· "+(m&&m.value==="exam"?"Prüfung":"Lernen")+", "+(sz?sz.value:"")+" Fragen";
+  s.textContent="· "+(m&&m.value==="exam"?"Prüfung":"Lernen")+", "+(sz?sz.value:"")+" Fragen"+(load("ihk_only",false)?", nur IHK":"");
 }
 const _rp=renderPractice;
 renderPractice=function(){ _rp.apply(this,arguments); build(); sum(); };
@@ -94,8 +98,14 @@ const hcss=`
 #home .week b{font-size:.78rem;color:var(--text);margin-bottom:2px}
 #home .wsum{color:var(--muted);font-size:.85rem;margin:6px 0 0}
 #home .gname{margin:0 0 4px;font-size:1.3rem;font-weight:800}
-@media (max-width:480px){#home .hrow .hn{flex-basis:100px;width:100px;font-size:.85rem}}
+@media (max-width:480px){#home .hrow .hn{flex-basis:116px;width:116px;font-size:.8rem;overflow-wrap:normal;hyphens:auto}}
 #home .nutrow{display:none}
+#home .kp{display:flex;gap:12px;align-items:baseline;padding:9px 4px;border-bottom:1px solid var(--line);font-size:.92rem}
+#home .kp .kd{flex:0 0 112px;color:var(--muted);font-size:.82rem}
+#home .kp b{font-weight:700}
+#home .kp.now{background:var(--accent-weak);border-radius:12px;border-bottom-color:transparent}
+.hero .fach button.now::after{content:" ●";color:var(--accent);font-size:.7em}
+.hero .fach button[aria-pressed="true"].now::after{color:inherit}
 .prof{margin-top:12px;font-size:.85rem}
 .prof>button{font:inherit;font-weight:700;background:rgba(255,255,255,.45);border:none;border-radius:999px;padding:7px 14px;color:var(--text);cursor:pointer;width:100%;text-align:left}
 html[data-theme=dark] .prof>button{background:rgba(0,0,0,.2)}
@@ -126,6 +136,18 @@ function startTopic(f,tags,n){
   test=null; setFach(f); TAGS=Object.assign({},FACH_DATA[f].tags);
   const qs=pickQuestions(new Set(tags),n); if(qs.length) startTest(qs,"learn",0); else setTab("practice");
 }
+const dnum=x=>Math.round((new Date(x+"T12:00:00")-new Date(dfmt(new Date())+"T12:00:00"))/86400000);
+const dshort=x=>x.slice(8)+"."+x.slice(5,7)+".";
+function kursNow(){ const t=dfmt(new Date()), K=window.KURS||[]; const cur=K.find(k=>k[0]<=t&&t<=k[1])||null; const nxt=K.filter(k=>k[0]>t&&k!==cur); return {cur,nxt}; }
+window.KURS_NOW=()=>{ const c=kursNow().cur; return c&&c[4]&&FACH_IDS.includes(c[4])?c[4]:""; };
+function kursHtml(kn){
+  const row=(k,now)=>'<div class="kp'+(now?' now':'')+'"><span class="kd">'+dshort(k[0])+(k[1]!==k[0]?' – '+dshort(k[1]):'')+'</span><span><b>'+esc(k[2])+'</b>'+(k[3]?'<br><small class="hint">Modulprüfung '+dshort(k[3])+' · '+(dnum(k[3])>0?'in '+dnum(k[3])+(dnum(k[3])===1?' Tag':' Tagen'):'heute')+'</small>':'')+'</span></div>';
+  let h="";
+  if(kn.cur) h+='<p class="hint" style="margin:0 0 4px">Jetzt</p>'+row(kn.cur,true);
+  else h+='<p class="hint" style="margin:0 0 4px">Gerade ist unterrichtsfrei oder Praktikum.</p>';
+  if(kn.nxt.length) h+='<p class="hint" style="margin:14px 0 4px">Als Nächstes</p>'+kn.nxt.slice(0,4).map(k=>row(k,false)).join("");
+  return h||'<p class="hint">Kein Termin mehr im Plan.</p>';
+}
 function renderHome(){
   const st=FACH_IDS.map(fachStand);
   const weak=[];
@@ -133,8 +155,11 @@ function renderHome(){
   weak.sort((a,b)=>a.pc-b.pc);
   const open=st.filter(x=>x.seen<x.total).sort((a,b)=>(a.seen/a.total)-(b.seen/b.total));
   const pname=((load("profiles_v1",null)||[]).find(p=>p.id===PROFILE)||{}).name||"";
-  const first=weak[0]; let act=null;
-  if(first) act={label:"Schwäche üben: "+clean(FACH_DATA[first.f].tags[first.t]),sub:first.fname+" · erst "+first.pc+" % richtig",go:()=>startTopic(first.f,[first.t],10)};
+  const kn=kursNow(), cf=kn.cur&&kn.cur[4]&&FACH_IDS.includes(kn.cur[4])?kn.cur[4]:"";
+  const first=(cf&&weak.find(w=>w.f===cf))||weak[0]; let act=null;
+  const cfx=cf&&st.find(x=>x.f===cf);
+  if(cf&&!weak.some(w=>w.f===cf)&&cfx&&cfx.seen<cfx.total) act={label:"Passend zum Unterricht: "+cfx.name,sub:cfx.seen+" von "+cfx.total+" Fragen gesehen",go:()=>startTopic(cf,Object.keys(FACH_DATA[cf].tags),10)};
+  else if(first) act={label:"Schwäche üben: "+clean(FACH_DATA[first.f].tags[first.t]),sub:first.fname+" · erst "+first.pc+" % richtig",go:()=>startTopic(first.f,[first.t],10)};
   else if(open[0]) act={label:"10 neue Fragen: "+open[0].name,sub:open[0].seen+" von "+open[0].total+" Fragen gesehen",go:()=>startTopic(open[0].f,Object.keys(FACH_DATA[open[0].f].tags),10)};
   const ed=load("exam_date",""); let plan="";
   if(ed){ const days=Math.ceil((new Date(ed+"T08:00:00")-new Date())/86400000); plan=days>0?'<p class="hint" style="margin:10px 0 0">Noch <b>'+days+' Tage</b> bis zur Prüfung.</p>':""; }
@@ -146,6 +171,7 @@ function renderHome(){
     '<p class="gname">'+(pname?"Hallo "+esc(pname)+"!":"Hallo!")+'</p>'+
     '<div class="hbox"><div id="hGoal"></div>'+
       (act?'<div style="margin-top:14px"><b>'+esc(act.label)+'</b><div class="hint" style="margin:2px 0 10px">'+esc(act.sub)+'</div><button class="btn" id="hGo" type="button">Jetzt starten</button></div>':'<p class="hint" style="margin:12px 0 0">Alle Fragen gesehen und keine Schwäche in Sicht. Mach eine Probeprüfung unter „Üben“.</p>')+plan+'</div>'+
+    '<h2>Im Unterricht</h2>'+kursHtml(kn)+
     '<h2>Letzte 7 Tage</h2>'+
     '<div class="week">'+days.map(d=>'<div class="'+(d.n?"":"zero")+'">'+(d.n?'<b>'+d.n+'</b>':'')+'<i style="height:'+Math.round(d.n/mx*90)+'%"></i>'+d.lab+'</div>').join("")+'</div>'+
     '<p class="wsum">'+(tn?tn+' Karten an '+act7+' von 7 Tagen · '+Math.round(tr/tn*100)+' % richtig':'Noch nichts gelernt. Ab jetzt wird jeder Tag hier gezählt.')+'</p>'+

@@ -518,7 +518,7 @@ function setFach(id){
   fach = id; const d = FACH_DATA[id];
   save("quiz_fach", id);
   TAGS = Object.assign({}, d.tags);
-  BUILTIN = d.raw.map(r=>({id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], lvl:r[7]==="F"?"F":"A"}));
+  BUILTIN = d.raw.map(r=>({id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], lvl:r[7]==="F"?"F":"A", src:r[8]||(window.IHK_MARKS&&IHK_MARKS[r[1]])||""}));
   K_SEEN = id+"_seen_v3"; K_STATS = id+"_stats_v3"; K_CUSTOM = id+"_custom_v2";
   custom = []; stats = load(K_STATS, {q:{}, hist:[]});
   selTags.clear(); Object.keys(TAGS).forEach(t=>selTags.add(t));
@@ -553,7 +553,7 @@ function initMascot(){
     r.firstChild.onclick=()=>mascot("happy",pickSay(["Hihi! 🐿️","Hast du eine Nuss für mich?","Weiter lernen, ich feuer dich an!","Kitzelt!"]),true);
   });
 }
-const FACH_GRP = {nw:"IT-Systeme",hw:"IT-Systeme",ssq:"IT-Systeme",cps:"IT-Systeme",prog:"Programmieren",java:"Programmieren",python:"Programmieren"};
+const FACH_GRP = {ihk:"Prüfung",nw:"IT-Systeme",hw:"IT-Systeme",ssq:"IT-Systeme",cps:"IT-Systeme",prog:"Programmieren",java:"Programmieren",python:"Programmieren"};
 const grpOf = id => FACH_GRP[id] || (FACH_DATA[id] && FACH_DATA[id].name) || id;
 function renderFachBar(){
   const bar=$("fachBar"); bar.innerHTML=""; bar.classList.toggle("hidden", FACH_IDS.length<2);
@@ -561,7 +561,7 @@ function renderFachBar(){
   let open = load("fach_open", null); open = new Set(Array.isArray(open) ? open : [grpOf(fach)]);
   const groups=[], idx={};
   FACH_IDS.forEach(id=>{ const g=grpOf(id); if(!(g in idx)){ idx[g]=groups.length; groups.push({g:g,ids:[]}); } groups[idx[g]].ids.push(id); });
-  const mk=id=>{ const b=document.createElement("button"); b.type="button"; b.textContent=FACH_DATA[id].name; b.setAttribute("aria-pressed", multi ? mixSel.has(id) : id===fach);
+  const mk=id=>{ const b=document.createElement("button"); b.type="button"; b.textContent=FACH_DATA[id].name; b.setAttribute("aria-pressed", multi ? mixSel.has(id) : id===fach); if(window.KURS_NOW && window.KURS_NOW()===id) b.classList.add("now");
     b.onclick=()=>{
       if(multi){ if(mixSel.has(id)){ if(mixSel.size<2) return; mixSel.delete(id); } else mixSel.add(id); save("mix_sel",[...mixSel]); test=null; clearInterval(tick); document.dispatchEvent(new Event("mixchange")); renderFachBar(); setTab("practice"); return; }
       if(id===fach) return; test=null; clearInterval(tick); minutesTouched=false; save("fach_open",[grpOf(id)]); setFach(id); setTab("practice"); };
@@ -592,7 +592,7 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setTab(b.data
 const selTags = new Set();
 let minutesTouched=false;
 function mode(){ return document.querySelector('input[name=mode]:checked').value; }
-function poolFor(tags){ return allQ().filter(p=>tags.has(p.tag) && levelOK(fach,p)); }
+function poolFor(tags){ const only=load("ihk_only",false); return allQ().filter(p=>tags.has(p.tag) && levelOK(fach,p) && (!only||p.src)); }
 function defaultMinutes(n){ return Math.max(1, Math.round(n*1.2)); }
 function tileInfo(t,pool){
   const m=TAGS[t].match(/^(WG\d+)\s*·/), lab=m?m[1]:"";
@@ -672,7 +672,7 @@ let mixSel = new Set((load("mix_sel", FACH_IDS)||[]).filter(f=>FACH_IDS.includes
 function statsFor(it){ if(!test.mix) return stats; const f=it.p.f; return mixStats[f]||(mixStats[f]=load(f+"_stats_v3",{q:{},hist:[]})); }
 function mixPool(){
   const out=[]; FACH_IDS.forEach(f=>{ if(!mixSel.has(f)) return; migrateGroup(f); const d=FACH_DATA[f];
-    d.raw.forEach(r=>{ if(f==="wirtschaft" && VERT.has(r[0])) return; const o={id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], lvl:r[7]==="F"?"F":"A", f:f}; if(levelOK(f,o)) out.push(o); }); });
+    d.raw.forEach(r=>{ if(f==="wirtschaft" && VERT.has(r[0])) return; const o={id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], lvl:r[7]==="F"?"F":"A", src:r[8]||(window.IHK_MARKS&&IHK_MARKS[r[1]])||"", f:f}; if(levelOK(f,o)) out.push(o); }); });
   return out;
 }
 const VERT = new Set(["K5","K6","K7","K8","K9"]); /* Vertiefung (Kostenrechnung, Kalkulation, Deckungsbeitrag, Marketing, Daten): nicht in Mix und Prüfung */
@@ -684,7 +684,7 @@ function balanced(pool, n, keyFn){
 }
 function qsOf(f, tagFilter){
   migrateGroup(f);
-  return FACH_DATA[f].raw.filter(r=>!(f==="wirtschaft" && VERT.has(r[0])) && (!tagFilter||tagFilter(r[0]))).map(r=>({id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], lvl:r[7]==="F"?"F":"A", f:f})).filter(o=>o.lvl==="A"||unlockedSet(f).has(o.tag));
+  return FACH_DATA[f].raw.filter(r=>!(f==="wirtschaft" && VERT.has(r[0])) && (!tagFilter||tagFilter(r[0]))).map(r=>({id:hid(r[1]), tag:r[0], q:r[1], correct:r[2], wrong:r.slice(3,6), exp:r[6], lvl:r[7]==="F"?"F":"A", src:r[8]||(window.IHK_MARKS&&IHK_MARKS[r[1]])||"", f:f})).filter(o=>o.lvl==="A"||unlockedSet(f).has(o.tag));
 }
 const EXAMS = [
   {id:"A", title:"FISI Teil A: Konzeption und Administration", info:"30 Fragen · 45 Minuten · Hardware, Server, Backup, Service, CPS, IT-Sicherheit",
@@ -696,6 +696,9 @@ const EXAMS = [
   {id:"AP1", title:"AP Teil 1: Einrichten eines IT-gestützten Arbeitsplatzes", info:"40 Fragen · 60 Minuten · Hardware, Netzwerk-Grundlagen, IT-Sicherheit, Service und Support",
    min:60, facher:["hw","nw","ssq"],
    build(){ return [].concat(balanced(qsOf("hw"),16,p=>p.tag), balanced(qsOf("nw",t=>["N1","N2","N3","N4","N5","N11"].includes(t)),12,p=>p.tag), balanced(qsOf("ssq",t=>["S4","S5","S6","S7","S8"].includes(t)),12,p=>p.tag)); }},
+  {id:"IHK", title:"IHK-Prüfungsfragen (Mix)", info:"40 Fragen · 60 Minuten · nur Fragen, die in echten IHK-Prüfungen vorkamen, quer durch alle Fächer",
+   min:60, facher:null,
+   build(){ const all=[]; FACH_IDS.forEach(f=>qsOf(f).forEach(p=>{ if(p.src) all.push(p); })); return shuffle(all).slice(0,40); }},
   {id:"C", title:"Wirtschafts- und Sozialkunde (WiSo)", info:"30 Fragen · 60 Minuten · Ausbildung, Arbeitsrecht, Sozialversicherung, Rechtsformen, Märkte",
    min:60, facher:["wirtschaft"],
    build(){ return balanced(qsOf("wirtschaft"),30,p=>p.tag); }}
@@ -703,7 +706,7 @@ const EXAMS = [
 function startExam(ex){
   if(ex.run){ ex.run(); return; }
   const qs=shuffle(ex.build()); if(!qs.length) return;
-  const merged={}; ex.facher.forEach(f=>{ const d=FACH_DATA[f]; Object.keys(d.tags).forEach(t=>{ merged[t]=d.name+" · "+d.tags[t].replace(/^(WG)?\d+\s*·\s*/,""); }); });
+  const merged={}; (ex.facher||FACH_IDS).forEach(f=>{ const d=FACH_DATA[f]; Object.keys(d.tags).forEach(t=>{ merged[t]=d.name+" · "+d.tags[t].replace(/^(WG)?\d+\s*·\s*/,""); }); });
   TAGS=merged; mixStats={};
   startTest(qs, "exam", ex.min, true);
 }
@@ -754,7 +757,7 @@ function updateTimer(){
 function renderQ(){
   const exam=test.mode==="exam", it=test.items[test.idx], n=test.items.length;
   $("qCount").textContent="Frage "+(test.idx+1)+" / "+n;
-  $("qTag").textContent=TAGS[it.p.tag];
+  $("qTag").textContent=TAGS[it.p.tag]+(it.p.src?" · IHK "+it.p.src:"");
   $("bar").style.width=(test.items.filter(x=>x.answer!==null).length/n*100)+"%";
   $("qText").innerHTML=esc(it.p.q);
   const locked = !exam && it.answer!==null;
@@ -850,7 +853,7 @@ function renderReview(){
   const only=$("onlyWrong").checked;
   const html=test.items.map((it,i)=>({it,i})).filter(x=>!only||!isRight(x.it)).map(({it,i})=>{
     const right=isRight(it), given = it.answer===null ? "– nicht beantwortet –" : it.opts[it.answer];
-    return '<div class="rev"><p><b>'+(i+1)+'. '+esc(it.p.q)+'</b> <span class="badge">'+esc(TAGS[it.p.tag])+'</span></p>'+
+    return '<div class="rev"><p><b>'+(i+1)+'. '+esc(it.p.q)+'</b> <span class="badge">'+esc(TAGS[it.p.tag])+(it.p.src?' · IHK '+esc(it.p.src):'')+'</span></p>'+
       '<p>Deine Antwort: <span class="'+(right?'tag-ok':'tag-bad')+'">'+esc(given)+(right?' ✓':' ✗')+'</span></p>'+
       (right?'':'<p>Richtig: <span class="tag-ok">'+esc(it.p.correct)+'</span></p>')+
       '<p class="hint" style="margin-top:2px">'+esc(it.p.exp||"")+'</p></div>';
@@ -908,6 +911,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
 <script src="extras.js"></script>
 <script src="lab.js"></script>
 <script src="shop.js"></script>
+<script src="kursplan.js"></script>
 <script src="look.js"></script>
 </body>
 </html>
