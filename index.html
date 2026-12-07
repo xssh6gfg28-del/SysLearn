@@ -471,8 +471,12 @@ function lvlInfo(t){ if(!hasLevels(fach,t)) return ""; if(unlockedSet(fach).has(
 /* ---------- Speicher (localStorage mit Fallback) ---------- */
 let zufall = false;
 const mem = {};
-function load(k,def){ try{ const v=localStorage.getItem(k); if(v!==null) return JSON.parse(v); }catch(e){} return k in mem ? mem[k] : def; }
-function save(k,v){ mem[k]=v; try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+/* Profile: Standard-Profil = unveränderte Schlüssel, weitere Profile bekommen ein Präfix */
+const GLOBAL_KEYS = new Set(["quiz_theme","profiles_v1"]);
+let PROFILE = ""; try{ PROFILE = localStorage.getItem("profile_active") || ""; }catch(e){}
+const PK = k => (PROFILE && !GLOBAL_KEYS.has(k)) ? "p_"+PROFILE+"__"+k : k;
+function load(k,def){ k=PK(k); try{ const v=localStorage.getItem(k); if(v!==null) return JSON.parse(v); }catch(e){} return k in mem ? mem[k] : def; }
+function save(k,v){ k=PK(k); mem[k]=v; try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 zufall = !!load("quiz_zufall", false);
 lvlSel = ["A","F"].includes(load("ui_level","all")) ? load("ui_level","all") : "all";
 let K_SEEN, K_STATS, K_CUSTOM, custom = [], stats = {q:{}, hist:[]};
@@ -576,7 +580,7 @@ function renderFachBar(){
 
 /* ---------- Navigation ---------- */
 let tab="practice";
-function showSection(id){ ["practice","stats","test","result","more","calc","szx","shop","vok","mod"].forEach(s=>{ const e=$(s); if(e) e.classList.toggle("hidden", s!==id); }); window.scrollTo(0,0); }
+function showSection(id){ ["home","practice","stats","test","result","more","calc","szx","shop","vok","mod"].forEach(s=>{ const e=$(s); if(e) e.classList.toggle("hidden", s!==id); }); window.scrollTo(0,0); }
 function setTab(t){
   tab=t; $("tabs").classList.remove("hidden");
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));

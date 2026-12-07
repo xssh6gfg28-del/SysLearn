@@ -88,3 +88,6 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt auf der App-Seite.
 ## v41
 - Fächer-Menü: Gruppen zum Auf-/Zuklappen (IT-Systeme, Programmieren, Wirtschaft); die Gruppe des aktuellen Fachs ist offen.
 - Üben-Seite ruhiger: nur „Heute dran“ im Kasten, Themen als einheitliche Liste, Test-Einstellungen einklappbar (`look.js`).
+- Startseite (Tab „Start“): Tagesziel, Empfehlung, letzte 7 Tage, offene Fächer und Schwächen.
+- Profile (links unten im Menü): jedes Profil hat eigenen Fortschritt auf diesem Gerät. Standard-Profil = bisherige Daten.
+- Maskottchen wieder da (Start und Üben).
