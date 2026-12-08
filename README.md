@@ -109,3 +109,6 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt auf der App-Seite.
 
 ## v48 – Vokabeln tippen
 - Neuer Modus „Tippen“ unter Üben > Vokabeln (tippen.js): 51 Begriffe (Datentypen, Objektorientierung, Klassendiagramm, SQL, Programmieren). Begriff sehen und Bedeutung tippen (string → Text) oder umgekehrt. Kleine Tippfehler werden toleriert, „Zählt als richtig“ als Korrektur. Die Karteikarten bleiben als zweiter Modus erhalten.
+
+## v49
+- Vokabeln: eigene Java-Gruppen (Java Datentypen, Java Aufbau, Java Ablauf, Java Zeichen mit Klammern/Operatoren). `String` statt `string`; Zeichen wie `{ }` kann man als Symbol oder als Namen tippen. Neue Gruppen werden automatisch ausgewählt.

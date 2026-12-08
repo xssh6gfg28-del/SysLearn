@@ -2,14 +2,58 @@
 (function(){
 // [Gruppe, Begriff, [weitere gültige Schreibweisen des Begriffs], [gültige Bedeutungen, die erste wird angezeigt], Beschreibung für die Richtung Bedeutung -> Begriff]
 const V = [
-["Datentypen","string",["String"],["Text","Zeichenkette"],"Datentyp für Text"],
-["Datentypen","int",["integer"],["ganze Zahl","Ganzzahl"],"Datentyp für ganze Zahlen"],
-["Datentypen","double",[],["Kommazahl","Dezimalzahl","Gleitkommazahl"],"Datentyp für Kommazahlen mit hoher Genauigkeit"],
-["Datentypen","float",[],["Kommazahl","Dezimalzahl","Gleitkommazahl"],"Datentyp für Kommazahlen mit geringerer Genauigkeit"],
-["Datentypen","boolean",["bool"],["Wahrheitswert","wahr oder falsch","true oder false"],"Datentyp, der nur wahr oder falsch kennt"],
-["Datentypen","char",["character"],["einzelnes Zeichen","Zeichen","ein Buchstabe"],"Datentyp für genau ein Zeichen"],
-["Datentypen","void",[],["kein Rückgabewert","nichts","keine Rückgabe"],"Rückgabetyp einer Methode, die nichts zurückgibt"],
-["Datentypen","array",["feld"],["Liste fester Größe","Feld","Reihung"],"Feste Reihe gleichartiger Werte, auf die man über einen Index zugreift"],
+["Java Datentypen","String",["string"],["Text", "Zeichenkette"],"Datentyp für Text, z. B. \"Hallo\" (in Java mit großem S, eigentlich eine Klasse)"],
+["Java Datentypen","int",["integer"],["ganze Zahl", "Ganzzahl"],"Datentyp für ganze Zahlen"],
+["Java Datentypen","long",[],["große ganze Zahl", "ganze Zahl", "Ganzzahl"],"Datentyp für sehr große ganze Zahlen"],
+["Java Datentypen","double",[],["Kommazahl", "Dezimalzahl", "Gleitkommazahl"],"Datentyp für Kommazahlen mit hoher Genauigkeit"],
+["Java Datentypen","float",[],["Kommazahl", "Dezimalzahl", "Gleitkommazahl"],"Datentyp für Kommazahlen mit geringerer Genauigkeit"],
+["Java Datentypen","boolean",["bool"],["Wahrheitswert", "wahr oder falsch", "true oder false"],"Datentyp, der nur wahr oder falsch kennt"],
+["Java Datentypen","char",["character"],["einzelnes Zeichen", "Zeichen", "ein Buchstabe"],"Datentyp für genau ein Zeichen, z. B. 'a'"],
+["Java Datentypen","void",[],["kein Rückgabewert", "nichts", "keine Rückgabe"],"Rückgabetyp einer Methode, die nichts zurückgibt"],
+["Java Datentypen","int[]",["Array", "array", "feld"],["Liste fester Größe", "Feld", "Reihung"],"Feste Reihe gleichartiger Werte, auf die man über einen Index zugreift"],
+["Java Datentypen","ArrayList",["Liste"],["Liste mit wechselnder Größe", "veränderbare Liste", "dynamische Liste"],"Liste, die wachsen und schrumpfen kann (anders als ein Array)"],
+["Java Aufbau","class",[],["Klasse anlegen", "Klasse definieren", "Bauplan"],"Schlüsselwort, mit dem eine neue Klasse beginnt"],
+["Java Aufbau","static",["statisch"],["gehört zur Klasse", "gehört nicht zu einem Objekt", "ohne Objekt nutzbar"],"Gehört zur Klasse selbst und nicht zu einem einzelnen Objekt"],
+["Java Aufbau","final",[],["unveränderbar", "Konstante", "nicht änderbar"],"Schlüsselwort: Wert oder Variable darf nach dem Festlegen nicht mehr geändert werden"],
+["Java Aufbau","new",[],["erzeugt ein Objekt", "Objekt erzeugen", "Objekt anlegen"],"Schlüsselwort, das ein neues Objekt erzeugt (ruft den Konstruktor auf)"],
+["Java Aufbau","this",[],["das aktuelle Objekt", "dieses Objekt", "das eigene Objekt"],"Verweist auf das Objekt, in dem man gerade ist"],
+["Java Aufbau","null",[],["kein Objekt", "nichts", "kein Wert"],"Verweis, der auf kein Objekt zeigt"],
+["Java Aufbau","main",["main-Methode", "Startmethode"],["Startpunkt des Programms", "Einstiegspunkt", "hier startet das Programm"],"Die Methode, mit der jedes Java-Programm startet"],
+["Java Aufbau","System.out.println",["println", "System.out.print"],["gibt Text aus", "Ausgabe", "auf der Konsole ausgeben"],"Gibt etwas auf der Konsole aus und springt in die nächste Zeile"],
+["Java Aufbau","Scanner",[],["liest Eingaben", "Eingabe lesen", "Tastatureingabe"],"Klasse zum Einlesen von Eingaben, z. B. von der Tastatur"],
+["Java Aufbau","import",[],["Klasse einbinden", "einbinden", "fremde Klasse nutzen"],"Holt eine Klasse aus einem Paket in den eigenen Code"],
+["Java Aufbau","package",["Paket"],["Paket", "Ordner für Klassen", "Klassen gruppieren"],"Fasst zusammengehörige Klassen in einem Paket (Ordner) zusammen"],
+["Java Aufbau","extends",[],["erbt von", "Vererbung", "beerbt"],"Eine Klasse übernimmt alles von einer anderen Klasse"],
+["Java Aufbau","implements",[],["setzt Schnittstelle um", "implementiert", "Schnittstelle umsetzen"],"Eine Klasse setzt eine Schnittstelle (interface) um"],
+["Java Aufbau","return",[],["gibt Wert zurück", "zurückgeben", "Wert liefern"],"Beendet die Methode und gibt einen Wert an den Aufrufer zurück"],
+["Java Aufbau","equals",[".equals", "equals()"],["Texte vergleichen", "Inhalt vergleichen", "vergleicht Inhalt"],"Methode, die den Inhalt zweier Objekte (z. B. Texte) vergleicht, statt =="],
+["Java Ablauf","if",["wenn"],["wenn Bedingung zutrifft", "Bedingung prüfen", "Verzweigung"],"Führt den Block nur aus, wenn die Bedingung wahr ist"],
+["Java Ablauf","else",["sonst"],["sonst", "andernfalls", "sonst-Zweig"],"Läuft, wenn die Bedingung vom if nicht zutrifft"],
+["Java Ablauf","else if",[],["weitere Bedingung", "sonst wenn", "zweite Bedingung"],"Prüft eine weitere Bedingung, falls die erste nicht zutraf"],
+["Java Ablauf","switch",[],["Mehrfachauswahl", "viele Fälle", "Fallunterscheidung"],"Wählt je nach Wert einen von mehreren Fällen"],
+["Java Ablauf","case",[],["ein Fall im switch", "Fall", "einzelner Fall"],"Ein einzelner Fall innerhalb eines switch"],
+["Java Ablauf","break",[],["Schleife oder switch verlassen", "abbrechen", "beenden"],"Verlässt sofort die Schleife oder den switch"],
+["Java Ablauf","continue",[],["nächster Durchlauf", "überspringen", "Rest überspringen"],"Springt zum nächsten Durchlauf der Schleife"],
+["Java Ablauf","for",[],["Zählschleife", "Schleife mit Zähler", "feste Anzahl wiederholen"],"Schleife, die man meist eine bestimmte Anzahl oft wiederholt"],
+["Java Ablauf","while",[],["Schleife mit Bedingung", "solange", "Schleife solange wahr"],"Schleife, die läuft, solange die Bedingung wahr ist"],
+["Java Ablauf","do while",["do-while"],["läuft mindestens einmal", "mindestens einmal", "Schleife mit Prüfung am Ende"],"Schleife, die zuerst läuft und danach die Bedingung prüft"],
+["Java Ablauf","try",[],["Fehler abfangen", "ausprobieren", "Code der einen Fehler auslösen kann"],"Block mit Code, der einen Fehler auslösen könnte"],
+["Java Ablauf","catch",[],["fängt den Fehler", "Fehler behandeln", "Fehlerbehandlung"],"Block, der läuft, wenn im try ein Fehler auftritt"],
+["Java Zeichen","( )",["runde Klammern", "runde Klammer", "Klammern", "Klammer"],["Parameter und Bedingung", "runde Klammern", "Methodenaufruf"],"Stehen hinter Methodennamen (z. B. println(...)) und um die Bedingung bei if und while"],
+["Java Zeichen","{ }",["geschweifte Klammern", "geschweifte Klammer"],["Block", "Anweisungsblock", "Code-Block"],"Fassen Anweisungen zu einem Block zusammen: Klasse, Methode, if, Schleife"],
+["Java Zeichen","[ ]",["eckige Klammern", "eckige Klammer"],["Array / Index", "Feld", "Position im Array"],"Stehen bei Arrays: int[] zahlen und zahlen[0] für die Position"],
+["Java Zeichen","< >",["spitze Klammern", "spitze Klammer", "Generics"],["Typ in einer Liste", "Generics", "Typangabe"],"Nennen den Typ der Elemente, z. B. ArrayList<String>"],
+["Java Zeichen",";",["Semikolon", "Strichpunkt"],["Ende einer Anweisung", "Anweisung beenden", "Zeilenende"],"Steht am Ende fast jeder Anweisung"],
+["Java Zeichen","=",["Zuweisung"],["Wert zuweisen", "Zuweisung", "speichert Wert"],"Speichert den Wert von rechts in der Variablen links"],
+["Java Zeichen","==",["ist gleich", "gleich"],["vergleicht auf gleich", "Vergleich", "ist gleich"],"Vergleicht zwei Werte auf Gleichheit (bei Texten stattdessen equals)"],
+["Java Zeichen","\" \"",["Anführungszeichen", "Anführungsstriche"],["Text", "String", "Zeichenkette"],"Stehen um Text, z. B. \"Hallo\""],
+["Java Zeichen","' '",["einfache Anführungszeichen", "Apostroph"],["einzelnes Zeichen", "char", "ein Zeichen"],"Stehen um genau ein Zeichen, z. B. 'a'"],
+["Java Zeichen","//",["Kommentar", "zwei Schrägstriche"],["Kommentar", "wird ignoriert", "Zeile ist Kommentar"],"Alles dahinter in der Zeile ignoriert Java"],
+["Java Zeichen","++",["inkrementieren"],["um 1 erhöhen", "plus eins", "hochzählen"],"Erhöht eine Variable um 1, z. B. i++"],
+["Java Zeichen","&&",["und", "UND"],["logisches UND", "beide wahr", "und"],"Nur wahr, wenn beide Seiten wahr sind"],
+["Java Zeichen","||",["oder", "ODER"],["logisches ODER", "mindestens eine wahr", "oder"],"Wahr, wenn mindestens eine Seite wahr ist"],
+["Java Zeichen","!",["nicht", "Negation"],["nicht", "Verneinung", "kehrt um"],"Kehrt wahr und falsch um"],
+["Java Zeichen","%",["Modulo", "Rest"],["Rest der Division", "Modulo", "Divisionsrest"],"Liefert den Rest einer Division, z. B. 7 % 2 = 1"],
 ["Objektorientierung","Klasse",["class"],["Bauplan","Vorlage"],"Bauplan, nach dem Objekte entstehen"],
 ["Objektorientierung","Objekt",["Instanz"],["Exemplar einer Klasse","Instanz","konkretes Exemplar"],"Konkretes Exemplar, das nach dem Bauplan einer Klasse entsteht"],
 ["Objektorientierung","Attribut",["Eigenschaft","Feld"],["Eigenschaft","Daten","Merkmal"],"Eigenschaft oder Datenfeld einer Klasse"],
@@ -58,7 +102,8 @@ const GR = [...new Set(V.map(v => v[0]))];
 const norm = s => String(s).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 function lev(a, b){ const m = a.length, n = b.length; if(!m) return n; if(!n) return m; let p = Array.from({length: n + 1}, (_, j) => j); for(let i = 1; i <= m; i++){ const c = [i]; for(let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j-1] + 1, p[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); p = c; } return p[n]; }
 function ok(ans, list, strict){
-  const a = norm(ans); if(!a) return false;
+  const a = norm(ans);
+  if(!a){ const r = x => String(x).replace(/\s+/g,""); const ra = r(ans); return !!ra && list.some(x => r(x) === ra); }
   return list.some(x => { const t = norm(x); if(a === t) return true; if(strict) return false; if(t.length >= 5 && lev(a, t) <= (t.length >= 9 ? 2 : 1)) return true; return t.length >= 5 && a.includes(t); });
 }
 const css = `
@@ -72,6 +117,9 @@ const css = `
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 const S = $("vok");
 let vt = load("vt_v1", {b: {}, sel: GR.slice(), dir: "bd"}), cur = null, res = null;
+if(!vt.known) vt.known = ["Datentypen","Objektorientierung","Klassendiagramm","SQL","Programmieren"];
+GR.forEach(g => { if(!vt.known.includes(g)){ vt.known.push(g); if(vt.sel && vt.sel.length && !vt.sel.includes(g)) vt.sel.push(g); } });
+if(vt.sel) vt.sel = vt.sel.filter(g => GR.includes(g));
 if(!vt.b) vt.b = {}; if(!vt.sel || !vt.sel.length) vt.sel = GR.slice(); if(!vt.dir) vt.dir = "bd";
 let mode = load("vt_mode", "tippen");
 const sv = () => save("vt_v1", vt);
