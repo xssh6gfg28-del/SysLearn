@@ -553,7 +553,7 @@ function initMascot(){
     r.firstChild.onclick=()=>mascot("happy",pickSay(["Hihi! 🐿️","Hast du eine Nuss für mich?","Weiter lernen, ich feuer dich an!","Kitzelt!"]),true);
   });
 }
-const FACH_GRP = {ihk:"Prüfung",nw:"IT-Systeme",hw:"IT-Systeme",ssq:"IT-Systeme",cps:"IT-Systeme",prog:"Programmieren",java:"Programmieren",python:"Programmieren"};
+const FACH_GRP = {ihk:"Prüfung",sql:"Datenbanken",nw:"IT-Systeme",hw:"IT-Systeme",ssq:"IT-Systeme",cps:"IT-Systeme",prog:"Programmieren",java:"Programmieren",python:"Programmieren"};
 const grpOf = id => FACH_GRP[id] || (FACH_DATA[id] && FACH_DATA[id].name) || id;
 function renderFachBar(){
   const bar=$("fachBar"); bar.innerHTML=""; bar.classList.toggle("hidden", FACH_IDS.length<2);
@@ -580,7 +580,7 @@ function renderFachBar(){
 
 /* ---------- Navigation ---------- */
 let tab="practice";
-function showSection(id){ ["home","practice","stats","test","result","more","calc","szx","shop","vok","mod"].forEach(s=>{ const e=$(s); if(e) e.classList.toggle("hidden", s!==id); }); window.scrollTo(0,0); }
+function showSection(id){ ["home","practice","stats","test","result","more","calc","szx","shop","vok","mod","aufg"].forEach(s=>{ const e=$(s); if(e) e.classList.toggle("hidden", s!==id); }); window.scrollTo(0,0); }
 function setTab(t){
   tab=t; $("tabs").classList.remove("hidden");
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
@@ -911,6 +911,9 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
 <script src="extras.js"></script>
 <script src="lab.js"></script>
 <script src="shop.js"></script>
+<script src="tippen.js"></script>
+<script src="aufgaben.js"></script>
+<script src="srs.js"></script>
 <script src="kursplan.js"></script>
 <script src="look.js"></script>
 </body>

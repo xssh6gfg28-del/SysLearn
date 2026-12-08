@@ -2,7 +2,7 @@
 (function(){
 const css = `
 .tabs{position:relative;overflow-x:auto;scrollbar-width:none}
-.tabs button[data-tab="calc"],.tabs button[data-tab="vok"],.tabs button[data-tab="mod"]{display:none}
+.tabs button[data-tab="calc"],.tabs button[data-tab="vok"],.tabs button[data-tab="mod"],.tabs button[data-tab="aufg"]{display:none}
 .subnav{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}
 .subnav.hidden,#tabs.hidden+.subnav{display:none}
 .subnav button{flex:0 0 auto}.tabs::-webkit-scrollbar{display:none}
@@ -37,10 +37,10 @@ const st = document.createElement("style"); st.textContent = css; document.head.
 
 const wrap = document.querySelector(".wrap");
 const mk = id => { const s = document.createElement("section"); s.id = id; s.className = "hidden"; wrap.appendChild(s); return s; };
-const vokS = mk("vok"), modS = mk("mod");
+const vokS = mk("vok"), modS = mk("mod"), aufS = mk("aufg");
 const nav = $("tabs");
 const moreBtn = nav.querySelector('[data-tab="more"]');
-[["vok", "Vokabeln"], ["mod", "Modellieren"]].forEach(([t, n]) => {
+[["vok", "Vokabeln"], ["mod", "Modellieren"], ["aufg", "Aufgaben"]].forEach(([t, n]) => {
   const b = document.createElement("button"); b.setAttribute("role", "tab"); b.dataset.tab = t; b.setAttribute("aria-selected", "false"); b.textContent = n;
   b.onclick = () => setTab(t); nav.insertBefore(b, moreBtn);
 });
@@ -274,7 +274,7 @@ function renderMod(){
 
 
 /* Üben fasst Fragen, Rechnen, Vokabeln und Modellieren zusammen */
-const SUB = [["practice", "Fragen"], ["calc", "Rechnen"], ["vok", "Vokabeln"], ["mod", "Modellieren"]];
+const SUB = [["practice", "Fragen"], ["calc", "Rechnen"], ["vok", "Vokabeln"], ["mod", "Modellieren"], ["aufg", "Aufgaben"]];
 const subnav = document.createElement("div"); subnav.className = "subnav hidden"; subnav.id = "subnav";
 subnav.innerHTML = SUB.map(([k, n]) => `<button type="button" class="lchip" data-s="${k}" aria-pressed="false">${n}</button>`).join("");
 nav.after(subnav);

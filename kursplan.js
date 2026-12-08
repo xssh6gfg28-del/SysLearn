@@ -11,7 +11,7 @@ window.KURS = [
 ["2026-11-02","2026-11-13","Wirtschaftliche Grundlagen 2","2026-11-13","wirtschaft"],
 ["2026-11-16","2026-11-27","Cyberphysische Systeme","2026-11-27","cps"],
 ["2026-11-30","2026-12-11","Programmierung – Strukturierte Softwareentwicklung","2026-12-11","prog"],
-["2026-12-14","2027-01-15","Datenbanken und SQL 1","2027-01-15",""],
+["2026-12-14","2027-01-15","Datenbanken und SQL 1","2027-01-15","sql"],
 ["2027-01-18","2027-02-12","Java und prozedurale Programmierung","2027-02-12","java"],
 ["2027-02-15","2027-02-15","Zwischenprüfung (intern)","",""],
 ["2027-02-16","2027-02-26","Netzwerke und Internettechnologien (Vertiefung)","2027-02-26","nw"],

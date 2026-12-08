@@ -101,3 +101,11 @@ Reines HTML, CSS und JavaScript ohne Build-Schritt auf der App-Seite.
 
 ## v46 – mehr IHK-Fragen
 - 63 weitere Fragen aus AP2 FISI Sommer 2025 und Winter 2025/26 im Fach „AP-Aufgaben“ (jetzt 196).
+
+## v47 – Heute fällig, Aufgaben, SQL
+- **Heute fällig** (srs.js): jede beantwortete Frage bekommt einen Wiederholungstermin (1, 3, 7, 14, 30, 60 Tage; falsch = heute wieder). Auf der Startseite startet ein Knopf bis zu 20 fällige Fragen aus allen Fächern. Zuletzt falsch beantwortete ältere Fragen sind sofort fällig.
+- **Aufgaben** (aufgaben.js): Unterreiter unter Üben. 38 offene Aufgaben mit Musterlösung und Punkte-Selbstbewertung, Entwurf wird gespeichert.
+- **SQL & Datenbanken** (data-sql.js): 81 Fragen, Kursplan „Datenbanken und SQL 1“ verweist darauf.
+
+## v48 – Vokabeln tippen
+- Neuer Modus „Tippen“ unter Üben > Vokabeln (tippen.js): 51 Begriffe (Datentypen, Objektorientierung, Klassendiagramm, SQL, Programmieren). Begriff sehen und Bedeutung tippen (string → Text) oder umgekehrt. Kleine Tippfehler werden toleriert, „Zählt als richtig“ als Korrektur. Die Karteikarten bleiben als zweiter Modus erhalten.

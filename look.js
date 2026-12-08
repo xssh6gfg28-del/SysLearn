@@ -161,6 +161,7 @@ function renderHome(){
   if(cf&&!weak.some(w=>w.f===cf)&&cfx&&cfx.seen<cfx.total) act={label:"Passend zum Unterricht: "+cfx.name,sub:cfx.seen+" von "+cfx.total+" Fragen gesehen",go:()=>startTopic(cf,Object.keys(FACH_DATA[cf].tags),10)};
   else if(first) act={label:"Schwäche üben: "+clean(FACH_DATA[first.f].tags[first.t]),sub:first.fname+" · erst "+first.pc+" % richtig",go:()=>startTopic(first.f,[first.t],10)};
   else if(open[0]) act={label:"10 neue Fragen: "+open[0].name,sub:open[0].seen+" von "+open[0].total+" Fragen gesehen",go:()=>startTopic(open[0].f,Object.keys(FACH_DATA[open[0].f].tags),10)};
+  const dueN=window.SRS?SRS.due().length:0;
   const ed=load("exam_date",""); let plan="";
   if(ed){ const days=Math.ceil((new Date(ed+"T08:00:00")-new Date())/86400000); plan=days>0?'<p class="hint" style="margin:10px 0 0">Noch <b>'+days+' Tage</b> bis zur Prüfung.</p>':""; }
   // Woche
@@ -170,6 +171,7 @@ function renderHome(){
     '<div class="mrow"></div>'+
     '<p class="gname">'+(pname?"Hallo "+esc(pname)+"!":"Hallo!")+'</p>'+
     '<div class="hbox"><div id="hGoal"></div>'+
+      (dueN?'<div style="margin-top:14px"><b>Heute fällig: '+dueN+(dueN===1?' Frage':' Fragen')+'</b><div class="hint" style="margin:2px 0 10px">Hier schlägt die Wiederholung zu, bevor du es vergisst.</div><button class="btn" id="hDue" type="button">'+Math.min(dueN,20)+' Fragen wiederholen</button></div>':'')+
       (act?'<div style="margin-top:14px"><b>'+esc(act.label)+'</b><div class="hint" style="margin:2px 0 10px">'+esc(act.sub)+'</div><button class="btn" id="hGo" type="button">Jetzt starten</button></div>':'<p class="hint" style="margin:12px 0 0">Alle Fragen gesehen und keine Schwäche in Sicht. Mach eine Probeprüfung unter „Üben“.</p>')+plan+'</div>'+
     '<h2>Im Unterricht</h2>'+kursHtml(kn)+
     '<h2>Letzte 7 Tage</h2>'+
@@ -181,6 +183,7 @@ function renderHome(){
     st.slice().sort((a,b)=>(a.seen/a.total)-(b.seen/b.total)).map(x=>{ const p=Math.round(x.seen/x.total*100); return '<button class="hrow" data-f="'+x.f+'" type="button"><span class="hn">'+esc(x.name)+'</span><span class="hb"><div class="bar"><i style="width:'+p+'%"></i></div><small>'+x.seen+' von '+x.total+' gesehen'+(x.pc!==null?' · '+x.pc+' % richtig':'')+'</small></span><span class="hp">'+p+' %</span></button>'; }).join("");
   initMascot();
   Coach.mountGoal($("hGoal"),renderHome);
+  const dg=$("hDue"); if(dg) dg.onclick=()=>SRS.start(20);
   const g=$("hGo"); if(g) g.onclick=act.go;
   home.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ const w=weak[+b.dataset.w]; startTopic(w.f,[w.t],10); });
   home.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ if(typeof zufall!=="undefined"&&zufall){ zufall=false; save("quiz_zufall",false); renderFachBar(); } save("fach_open",[grpOf(b.dataset.f)]); setFach(b.dataset.f); renderFachBar(); setTab("practice"); });
